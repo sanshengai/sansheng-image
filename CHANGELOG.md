@@ -4,6 +4,14 @@
 
 ## [未发布]
 
+新增面向网页与 App 场景的图片轻量交付导出与体积预算校验工具，实现无损母版与线上 WebP 交付分离；既有出图与导出契约完全向后兼容。
+
+**新增**
+- **网页/App 图片轻量交付导出与红线自检（`scripts/stylebook/web_delivery.py`、`references/web-delivery.md`）**：内置 `web-image`（<= 600 KB）、`web-cover`（<= 350 KB）与 `web-thumb`（<= 120 KB）三档预算，支持将 PNG 母版一键转为保留 RGBA 透明通道的 WebP（超预算自动平滑下调质量），并通过 `--check-only` 在上线前拦截超大原图 PNG、空文件或损坏图片（附正反例单测）。
+
+**改进**
+- 精简 `SKILL.md` 顶层描述降低多 Agent 初始上下文占用，并在 `SKILL.md` 与 `references/formats.md` 补齐网页/App 轻量交付路由。
+
 ## [2.9.0] -- 2026-11-27
 
 - 首帧摄影编译器 `compile_keyframe_prompt()` 新增面向图生视频（I2V）场景的防漂移构图与平光约束选项 `anti_drift=True`（`scripts/stylebook/board.py`）：默认 `False` 100% 向后兼容既有调用；开启后对非夜/非暮室外镜自动锁定均匀阴天平光并禁止画面出现太阳圆盘与落日偏色，对非夜室内静物镜锁定均匀漫射光、背靠实墙并禁大面积亮格窗与发光吊灯，对非显式航拍的大景/全景镜附加平视三脚架前景锚点防陡崖前冲，附正反例单测。（MINOR：新增兼容可选参数，既有预设与 `board.json` 契约不变）

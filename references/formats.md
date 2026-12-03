@@ -24,4 +24,6 @@
 
 - **海报** `poster-*`：9:16、3:4 电梯框架、1:1.41 A 系纸、5:7、2:3、16:9 横版与自定义（`size_cm` + `dpi`）。印刷尺寸本期只导出屏幕预览并标「需放大」；版式、信息量档位见 [scenes/poster.md](scenes/poster.md)。
 
+- **网页 / App 轻量交付**：母版 PNG 本地归档，上线文件按 [web-delivery.md](web-delivery.md) 用 `scripts/stylebook/web_delivery.py` 转预算内 WebP（内容图 <= 600 KB、封面 <= 350 KB、缩略图 <= 120 KB，保留 RGBA 透明通道）。
+
 不做：Logo、图标、壁纸、电商主图；头像并入角色库。
