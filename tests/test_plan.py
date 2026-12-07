@@ -501,3 +501,16 @@ def test_plan_rejects_text_mode_the_style_cannot_do_and_missing_required_roles()
                     text={"mode": "native", "items": [{"role": "title", "text": "旧相机"}]})], scene="wxcover",
               style={"code": "C77", "source": "explicit", "why": "用户指定"})
     assert any("ghost" in e for e in PL.check(cv)[0])
+
+
+def test_make_brief_passed_to_plan_gets_readable_error_not_crash():
+    brief = {"version": 1, "scene": "poster", "style": "C76", "format": "poster-2x3",
+             "items": [{"id": "S1", "position": "cover", "message": "m", "visual": "v", "text": ["标题"]}]}
+    errs, _ = PL.check(brief)
+    assert any("make" in e and "style 须是对象" in e for e in errs)
+
+
+def test_plan_with_style_list_reports_type_without_make_hint():
+    errs, _ = PL.check({"version": 1, "scene": "poster", "style": ["C76"], "items": []})
+    assert any("style 须是对象" in e and "list" in e for e in errs)
+    assert not any("make" in e for e in errs)

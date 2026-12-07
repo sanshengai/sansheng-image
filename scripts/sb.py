@@ -6,6 +6,8 @@
   cover-flow <清单.json>              S02 方形母版与横向扩图的两段提示词
   cover-check <方形.png> --style S02  S02 方形母版高对比内容边距预检
   generate <清单.json> -o 输出.png      编译并出图（自动重试、繁忙切备用线路）
+  make   <出图清单.json> -o 目录         按场景出图（海报/封面/知识卡首选：场景手册 + 字数 + 文字来源校验）
+  raw-generate --prompt-file 文件 -o 图  底层兜底：已编译提示词直接出图，不做场景校验
   doctor [--deep]                      自检：各家「已配置 / 能连通 / 能出图」
   setup  [--provider X --model Y]      首次配置向导（不写密钥）
   inbox  <清单.json>... -d 目录         没有可用服务时，生成待出图清单
@@ -922,7 +924,8 @@ def main(argv=None) -> int:
     p.add_argument("--provider"); p.add_argument("--model"); p.add_argument("--quality")
     p.add_argument("--force", action="store_true", help="允许覆盖已存在的输出文件"); p.set_defaults(fn=cmd_generate)
     p = sub.add_parser("doctor"); p.add_argument("--deep", action="store_true"); p.add_argument("--only"); p.set_defaults(fn=cmd_doctor)
-    p = sub.add_parser("raw-generate"); p.add_argument("--prompt-file", required=True); p.add_argument("--ref", action="append")
+    p = sub.add_parser("raw-generate", help="底层兜底：按已编译提示词直接出一张原图；海报、封面、知识卡等有场景手册的图请走 make <清单>，才有版式、字数与文字来源校验")
+    p.add_argument("--prompt-file", required=True); p.add_argument("--ref", action="append")
     p.add_argument("--aspect", default="1:1"); p.add_argument("--size", default="1024x1024"); p.add_argument("-o", "--out", required=True)
     p.add_argument("--provider"); p.add_argument("--model"); p.add_argument("--quality"); p.add_argument("--tag"); p.set_defaults(fn=cmd_raw_generate)
     p = sub.add_parser("raw-batch", help="批量原生出图；达阈值或指定 --openai-batch 走 OpenAI Batch API 5 折")

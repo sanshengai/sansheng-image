@@ -173,6 +173,11 @@ def check(plan: dict, *, base_path: Path | None = None) -> tuple[list[str], list
     if fmt_id not in fmts:
         errs.append(f"未知格式：{fmt_id!r}")
     style = plan.get("style") or {}
+    if not isinstance(style, dict):
+        hint = "（这像是 make 用的出图清单：style 写成了画风码字符串）请改用 `sb.py make <清单> -o 目录`" \
+            if isinstance(style, str) else ""
+        errs.append(f"style 须是对象 {{code, source, why}}，收到 {type(style).__name__}{hint}")
+        return errs, warns
     code = style.get("code", "")
     if style.get("source") not in SOURCE_ZH:
         errs.append("style.source 必须是 explicit / project / preference / observed / author / factory 之一")
