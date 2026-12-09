@@ -1,6 +1,6 @@
 # 生图服务与报错
 
-后端适配层：`scripts/stylebook/backends/`。默认首选 **Codex 内置生图**，走 ChatGPT / Codex 订阅额度，不按张付费，不需要 API Key。
+后端适配层：`scripts/stylebook/backends/`。出图遵循双轨分工：当前会话具备内置生图工具且处理单张/少量低字常规比例图时优先走 `--prepare` + `--import-results`；高密度中文信息图、`2.35:1` 封面、无损 PNG/透明底或 ≥ 4 张批量产线，按 `~/.config/sansheng-image/config.json` 设定的主通道执行（如 OpenAI 官方 API `gpt-image-2.6-sunburst` 开启 `batch_threshold: 4` 走 5 折批跑，或 Codex 订阅额度）。未配 `config.json` 时按默认顺序回退至 Codex CLI。
 
 ## Codex CLI 适配（当前会话没有内置生图工具时）
 
@@ -39,7 +39,7 @@
 - **安全边界**：第三方中转默认不自动切入 Batch，显式传入 `--openai-batch` 时若不是 `api.openai.com` 官方地址会直接报错拦截。
 - **原生批量入口**：非画风清单的原始提示词批次可用 `python3 scripts/sb.py raw-batch --jobs-file jobs.json`，每条记录含 `id`、`prompt`、`out` 及可选 `size`、`quality`、`refs`、`transparent`。
 
-使用 `sb.py generate` / `batch` 时，选服务顺序：命令行 `--provider` > 配置文件 `~/.config/sansheng-image/config.json` > 按上表顺序找第一个配好的（Codex 排第一）。当前会话没有内置工具且外部服务都未配置时，用 `sb.py inbox` 把编译好的提示词写成「待出图清单」，用户拿去任何工具出图，再回来验收。
+使用 `sb.py generate` / `batch` / `raw-batch` 时，选服务顺序：命令行 `--provider` > 配置文件 `~/.config/sansheng-image/config.json`（推荐明确配置主通道，如 `openai` + `gpt-image-2.6-sunburst` + `batch_threshold: 4`，或 `codex`）> 按上表顺序找第一个已配置服务。当前会话没有内置工具且外部服务都未配置时，用 `sb.py inbox` 把编译好的提示词写成「待出图清单」，用户拿去任何工具出图，再回来验收。
 
 ## 独立复核后端（配图计划复核 `plan-review`；成图看图 `qa` 同一套后端名）
 

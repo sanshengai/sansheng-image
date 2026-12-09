@@ -27,7 +27,7 @@ metadata:
 python3 scripts/sb.py make brief.json -o 新目录
 ```
 
-出图默认走 Codex 内置生图（订阅额度）。当前会话已有内置生图工具时，使用 `make … --prepare` 编译，直接调用当前会话的内置工具，再通过 `--import-results` 导回（见 [quick.md](references/quick.md)）；即使本机有 `codex` 命令，也不再启动另一个 Codex 出图。Claude Code 等没有内置生图工具的助手才使用普通 `make`，由适配层调用已登录的 Codex CLI；没有可用 Codex 时用已配置的其他服务。首次配置读 [setup.md](references/setup.md)，后端行为与限制读 [backends.md](references/backends.md)。不得把 pending_host 当作已出图。
+出图路由遵循宿主能力与 `~/.config/sansheng-image/config.json` 双轨分工：① 当前会话自带内置生图工具且任务为单张/少量低字插画、UI 原型或常规比例（1:1 / 3:4 / 4:3 / 16:9 / 9:16）时，使用 `make … --prepare` 编译并调用会话内置工具，再通过 `--import-results` 导回（见 [quick.md](references/quick.md)）；② 高密度中文信息图/知识卡、`2.35:1` 公众号封面、无损 PNG / 透明底、精确像素或 ≥ 4 张批量产线，统一走普通 `make` / `batch` / `raw-batch`，按 `config.json` 主通道执行（如 OpenAI 官方 API `gpt-image-2.6-sunburst` ≥ 4 张自动走 Batch 5 折，或已登录的 Codex CLI 等其他已配置服务），绝不自动回落按量付费中转。首次配置读 [setup.md](references/setup.md)，后端行为与限制读 [backends.md](references/backends.md)。不得把 pending_host 当作已出图。
 
 ## 发布档与专项
 
