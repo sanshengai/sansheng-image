@@ -20,7 +20,7 @@ metadata:
 先按 [内容取舍与评审](references/editorial-review.md) 明确读者、展示环境和沟通目标；场景默认画风只是候选。
 
 1. 完整读内容，挑真正值得画的观点与关系，再写 `brief.json`：整组用途、画风、色彩、选择理由；每张仅位置、读者应明白的一句话、画面、图上的字。有原文时保留实际源文件和准确位置引用。图上的数字、引号里的话、英文专名必须在原文里找得到；自己算出来的数字在该条文字上写 `derived` 说明算法，否则 `make`、`batch` 直接报错。已有视觉足够时可以不新增图。
-2. **确认一次，只一次。** 默认先把计划卡（每张一行：位置、判断句标题、图型、比例、图上文字）发给用户确认，确认后在 brief 写 `"confirmed": "user"` 再出图；用户说「直接出」或由自动流程调用时跳过确认，写 `"confirmed": "skipped"`。两种情况 `make`、`batch` 都会把计划卡存成输出目录里的 `plan-card.md`。画风：用户有画风码时用码；没有时采用已确认偏好、作者档案或用途默认，简短解释推荐理由，不要逐层让用户选择。
+2. **按授权推进。** 方向清楚、已授权时可直接制作，写 `"confirmed": "skipped"`。用户要求先看方案、关键取舍不明或费用超出授权时，汇总需决定的事项再询问。实际确认计划后才记 `"confirmed": "user"`。两种情况均保留 `plan-card.md`。沿用本次选择和已确认的偏好，未指定的配色、画风与构图可按用途探索。
 3. 执行 `make` 前核对生成的执行卡：原题、准确文字、参考职责及保留项是否与修改目标冲突。当前 Agent 查看总览和需要放大的原图，一次核对文字、主体关系、裁切及整组画法。确认缺陷、待确认疑点、优化建议分开；第一次未通过先诊断审核、输入、生成或装配哪一环出错，再选择补证据、修配置、局部编辑或重画，见 [qa.md 的返修](references/qa.md#返修)。失败证据保留，不直接按 partial 重生。
 
 所有命令从 Skill 根目录运行：
@@ -29,7 +29,7 @@ metadata:
 python3 scripts/sb.py make brief.json -o 新目录
 ```
 
-出图路由遵循宿主能力与 `~/.config/sansheng-image/config.json` 双轨分工：① 当前会话自带内置生图工具且任务为单张/少量低字插画、UI 原型或常规比例（1:1 / 3:4 / 4:3 / 16:9 / 9:16）时，使用 `make … --prepare` 编译并调用会话内置工具，再通过 `--import-results` 导回（见 [quick.md](references/quick.md)）；② 高密度中文信息图/知识卡、`2.35:1` 公众号封面、无损 PNG / 透明底、精确像素或 ≥ 4 张批量产线，统一走普通 `make` / `batch` / `raw-batch`，按 `config.json` 主通道执行（如 OpenAI 官方 API `gpt-image-2.6-sunburst` ≥ 4 张自动走 Batch 5 折，或已登录的 Codex CLI 等其他已配置服务），绝不自动回落按量付费中转。首次配置读 [setup.md](references/setup.md)，后端行为与限制读 [backends.md](references/backends.md)。不得把 pending_host 当作已出图。
+少量常规插画、原型可用 `make … --prepare` 编译，交给宿主内置工具，再用 `--import-results` 导回，见 [quick.md](references/quick.md)。高密中文、特殊比例、透明底、无损或精确尺寸、批量任务按 [后端能力](references/backends.md) 选择已授权的 `make`、`batch` 或 `raw-batch`。首次配置读 [setup.md](references/setup.md)。禁止自动切换到按量付费服务。`pending_host` 表示仍待生成。
 
 ## 发布档与专项
 
@@ -39,9 +39,9 @@ python3 scripts/sb.py make brief.json -o 新目录
 - 发布档尚未整合成 make 的一键步骤。现阶段按 [planning.md](references/planning.md)、[text.md](references/text.md)、[qa.md](references/qa.md) 的实际命令保留证据；不能只凭轻量总览宣布正式发布验收完成。
 - 海报（含文旅、家乡、城市海报）：读 [scenes/poster.md](references/scenes/poster.md)；按地名做文旅海报再读 [scenes/place-poster.md](references/scenes/place-poster.md)，先出带来源的地域资料卡，与计划卡一起确认一次。尺寸、版式、信息量档位都在海报手册里；印刷尺寸只导出屏幕预览并说明需放大。
 - 固定人物或连续故事：读 [consistency.md](references/consistency.md)，复用已确认身份参考；服装和姿势来自本张剧情。
-- 用户用语言换色、修改构图或某张：读 [selection.md](references/selection.md)，改本次选择和内容；结构与事实仍来自原文。
+- 换色、修改构图、选择码与画风数据维护：读 [selection.md](references/selection.md)，改本次选择和内容；结构与事实仍来自原文。
 - 用户要求“以后都这样”、查看或忘记偏好：读 [preferences.md](references/preferences.md)。一次性改选不自动变成长期设置。成长飞轮由脚本自动记录，连续 3 个任务同向才问一次、确认才改默认，见 [flywheel.md](references/flywheel.md)；用户采用某组图后执行 `sb.py accept`。
-- 用户明确要动态版（“做成动的”“动图”“短视频版”）才读 [原图到动态](references/motion-wake.md)，由本 Skill 接手选图、备料、导演、制作、审片返修与交付，统一入口为 `sb.py animate wake`。复用已采用的图、真实原文、画风与色系，不让用户先写 HTML 或再调用另一个 Skill；缺图才沿上述静态流程补图。先验证素材能否承担动作，再确定编排；可按需复跑动态手册链接的纸艺合影、文章留言、雨街和旅行路线示例，重新适配本图锚点，不直接套坐标；允许有明确观看价值的氛围、叙事、知识过程与媒材表现，不为大动作硬拆人物或物件。上游 lemo-wake 工具及指引固定版本、作为独立运行依赖保存，其许可单独适用；首次配置由当前 Agent 处理。静态默认不变，PPT 与音乐封面仍出静态图。已有 HyperFrames 工程继续按 [兼容动态流程](references/motion-scenes.md)，旧局部动效见 [motion.md](references/motion.md)，不为迁移入口重做已有工程。技术导出、制作审片、用户采用和平台试发分别记账。
+- 明确要求单图动态版才读 [原图到动态](references/motion-wake.md)，使用 `sb.py animate wake`。已有工程沿用 [HyperFrames](references/motion-scenes.md) 或 [旧局部动效](references/motion.md)。
 - 维护合同、准入、矩阵或画廊才读 [matrix.md](references/matrix.md)。平台尺寸读 [formats.md](references/formats.md)；面向网页/App 交付瘦身（母版 PNG → 预算内 WebP 与上线自检）读 [web-delivery.md](references/web-delivery.md)。PPT 静态图可以生成；整套 PPT 文件另走现有组装工具及其运行环境验收。
 - 为视频等下游找已有作品或导出素材目录时，读 [素材目录](references/sample-catalog.md)，运行可选 `sb.py catalog`；复用登记、实际文件和动态来源，不把未知用途、授权或作品关系补成事实。
 
@@ -52,9 +52,3 @@ python3 scripts/sb.py make brief.json -o 新目录
 3. **事实与文字有来源。** 不补编数字、条件、结论；单词和精确标签可用程序排字，留白冲突必须修底图或布局，不能压住主体。
 4. **保留输入和原图。** 参考图、原文、提示词或合同变化后旧验收失效；不覆盖失败候选，未知模型和费用保持未知，密钥不入文档或日志。
 5. **看图结论按范围说。** 像素预检不证明内容或美观，单图采用不证明画风正式准入；失败、不完整和未验证步骤照实记录。
-
-## 选择码与数据
-
-`sb2:wxcover/C30`、`sb2:xhs/C35-earth`、`sb2:info/C42-hex.1F6F8B.F4F1E8` 可传用途、画风和色彩；`@rN` 锁当前修订。旧 sb1 继续可读。网站复制端升级前，语法与语言修改见 selection.md。
-
-源数据是 `styles/`、`scenes/scenes.json`、`formats/formats.json`、`structures/structures.json`、`palettes/palettes.json`；`registry.json` 用 `python3 scripts/sb.py build` 重建，不手改。作者设置和私有样式放 `SANSHENG_IMAGE_PROFILE` 或 `~/.config/sansheng-image/profile/`，不进入公开包。

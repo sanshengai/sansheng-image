@@ -57,3 +57,7 @@ python3 scripts/sb.py selection impact --plan plan.json --before before.json --a
 `impact` 默认把修改系列母版当作**局部候选**：其余图继续引用此前通过的母版，不失效。要替换全系列母版并让其他图引用新图时加 `--propagate-master`，返回全组受影响 ID。执行者必须记录实际使用的母版图片及 hash；单独修第三张时不能悄悄把它传播到其他图。只改 `source/locked` 等解释元数据不会重画；整组换色或换画风会重画全组。参考图文件变动仍由 `batch` 的内容 hash 指纹处理。
 
 选择记录不等于个人偏好。一次性修改只进本次选择；用户明确要求“以后如此”才写偏好设置。主动改选的观察事件按 `references/preferences.md` 处理，事实错误返修不计审美偏好。
+
+## 数据维护
+
+源数据是 `styles/`、`scenes/scenes.json`、`formats/formats.json`、`structures/structures.json`、`palettes/palettes.json`；`registry.json` 用 `python3 scripts/sb.py build` 重建，不手改。作者设置和私有样式放 `SANSHENG_IMAGE_PROFILE` 或 `~/.config/sansheng-image/profile/`，不进入公开包。

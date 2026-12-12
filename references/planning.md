@@ -1,6 +1,6 @@
 # 配图计划（自动模式）
 
-用户给一篇文章（或课件、讲稿）要配图时，即使只指定其中一张，也按本文对照完整原文做 `plan.json`（单张可只含一项），用 `sb.py plan` 检查。新文章计划使用 v3，逐项保存全文核心内容的画／不画决定；旧 v1/v2 仍可读取。确认规则与 [SKILL.md](../SKILL.md) 第 2 步一致：默认把计划卡发给用户确认一次；用户说「直接出」或由自动流程调用时跳过，计划里写 `confirmed: skipped`。两种情况 `sb.py plan` 都会把计划卡存成 `<计划名>.plan-card.md`。
+用户给一篇文章（或课件、讲稿）要配图时，即使只指定其中一张，也按本文对照完整原文做 `plan.json`（单张可只含一项），用 `sb.py plan` 检查。新文章计划使用 v3，逐项保存全文核心内容的画／不画决定；旧 v1/v2 仍可读取。确认规则与 [SKILL.md](../SKILL.md) 第 2 步一致：明确且获授权的任务直接执行，计划里写 `confirmed: skipped`。两种情况 `sb.py plan` 都会把计划卡存成 `<计划名>.plan-card.md`。
 
 改写自 baoyu-skills baoyu-article-illustrator 的位置判定与大纲要求（MIT），改掉了它的四点：推荐时连风格一起换、关键词表粗糙、每次强制确认、没有作者记忆。
 
@@ -132,9 +132,9 @@ python3 scripts/sb.py plan-review plan.json --article 原文.md  # 独立复核�
 
 `plan-review` 默认通过 Coding Plan 的 `deepseek-v4.1-flash` 独立请求，把实际原文全文送入固定套餐端点。需要 `ARK_CODING_PLAN_BASE_URL` / `ARK_CODING_PLAN_API_KEY`，不切按量或其它模型。没有 Coding Plan 时可用 `--backend ark_agent_plan`（需 Agent Plan 的 Key）或 `--backend claude_cli`（本机已登录 Claude Code，无需 Ark Key）；三个后端的凭证、默认值和适用场景对照见 [backends.md「独立复核后端」](./backends.md)。结果中的 `_backend`、`_reviewer` 和 `_response_metadata` 保留实际后端、返回型号和响应。模型答了但缺项会点名重问一次，仍缺则连同原始回答一起报错；复核失败或服务不可用时停止，不能把结构校验通过当作独立复核通过。
 
-## 第 6 步：确认一次，一口气做完
+## 第 6 步：按授权执行
 
-把确认表发给用户，一次确认，确认后在计划里写 `confirmed: user`。确认后逐张 `generate` → `qa` 验收 → 不合格单张返修（最多 2 次）。用户说「直接出」或由其他工具全自动调用时（如写作技能的自动流程），写 `confirmed: skipped` 直接出图，计划卡照样落盘、事后给表。`plan` 检查会拦下原文里找不到的数字、引语、英文专名，以及「一张图看懂」这类引导语。
+按入口第 2 步记录确认状态。用户确认计划才写 `confirmed: user`，已授权直接制作写 `confirmed: skipped`。保存计划卡后逐张 `generate` → `qa` 验收，单张返修最多 2 次。`plan` 会检查原文依据和图上引导语。
 
 ## 记住用户的改动
 
