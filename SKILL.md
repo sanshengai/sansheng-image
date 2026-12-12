@@ -1,6 +1,6 @@
 ---
 name: sansheng-image
-description: 配图、封面、知识卡、信息图、教材插图、漫画绘本、整页 PPT、视频分镜关键帧、角色三视图，或活动、产品/App 宣传、营销与城市海报，或给出画风码（sb2/C31 等）及配置生图时使用。默认静态图，动态版见动态手册。
+description: 配图、封面、知识卡、信息图、教材插图、漫画绘本、整页 PPT、视频分镜关键帧、角色三视图，或活动、产品/App 宣传、营销与城市海报，或给出画风码（sb2/C31 等）及配置生图时使用。处理单图、系列图与单幅局部动效。多镜叙事由视频流程统筹。
 metadata:
   version: "2.10.2"
 ---
@@ -12,6 +12,8 @@ metadata:
 维护或评估历史发布候选时，读 [本轮收口记录](references/release-readiness.md)，区分已验证的入口与尚未通过的整组、分镜光线及动态能力；日常单图无需加载这份维护记录。
 
 ## 先路由，再按场景读
+
+已有风格就沿用，局改保护未指定区域。方案数、色彩与构图由本次用途决定，单次选择只对当前项目生效。局部动效读[单图动态](references/motion-wake.md)，多镜片段仅交接关键帧和时间要求给视频主时间线。生成能力与费用权限由宿主提供。
 
 先读 [route.md](references/route.md)：判断场景（封面、文章插图、小红书、PPT、信息图、漫画、视频分镜首帧 `board`），只读该场景手册和它点名的库，不一次读完所有参考文件。日常单图、教材、音乐封面等读 [quick.md](references/quick.md)；各类图的页序速查在 [recipes.md](references/recipes.md)。给视频模型出首帧或关键帧时，必须走 `board`（`storyboard-frame`）场景与 4 决定摄影编译（[scenes/storyboard.md](references/scenes/storyboard.md)），不绕过编译层直接裸调底层生图接口。
 

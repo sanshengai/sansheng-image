@@ -51,7 +51,7 @@ python3 scripts/sb.py animate wake doctor
 
 ## 看图、备料，再定完整动作
 
-先查看原图。初始化后读取返回的上游 `SKILL.md`、`references/taste.md`，以及与本图有关的 `types/` 手册和完整案例。上游强调可见变化，但动作幅度须服从本图的用途与用户反馈；不能为了符合“大动作”而破坏物理关系。
+先查看原图。初始化后读取返回的上游项目根目录中的 `SKILL.md`、该项目的 `references/taste.md`，以及与本图有关的 `types/` 手册和完整案例。上游强调可见变化，但动作幅度须服从本图的用途与用户反馈；不能为了符合“大动作”而破坏物理关系。
 
 ```sh
 python3 scripts/sb.py animate wake init <原图> --out <全新工程目录> --purpose "本图在文章中承担的具体作用" --article <原文>

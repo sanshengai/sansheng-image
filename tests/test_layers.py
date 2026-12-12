@@ -856,7 +856,7 @@ class VendorAndHygieneTests(unittest.TestCase):
 
     def test_no_network_subprocess_or_vision_in_layers(self):
         src = (HERE / "layers.py").read_text(encoding="utf-8")
-        for needle in ("urllib", "import requests", "socket", "subprocess", "http.client", ".vision(", "cutout_bin", "/Users/sandy"):
+        for needle in ("urllib", "import requests", "socket", "subprocess", "http.client", ".vision(", "cutout_bin", "/Users/"):
             self.assertNotIn(needle, src, needle)
         self.assertFalse(re.search(r"^import (torch|cv2|rembg|onnx)", src, re.M))
 

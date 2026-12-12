@@ -388,7 +388,7 @@ def _scene_image(sample: str, default: str, pool: list[str], have: dict[str, lis
 
 def _embed_json(obj) -> str:
     """嵌进 <script type="application/json"> 的数据：<、>、& 与行分隔符一律转义，数据里出现 </script> 或 <!-- 也不会截断页面。"""
-    s = json.dumps(obj, ensure_ascii=False, sort_keys=True)
+    s = json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return (s.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
             .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029"))
 
