@@ -40,7 +40,7 @@ SAFE_LENS_BY_SIZE = {
 }
 _ULTRAWIDE_RE = re.compile(r"(?:\b(?:ultra[\s-]?wide|fisheye|14mm|16mm|18mm)\b|超广角|鱼眼)", re.I)
 
-# 与 sansheng-video/references/generated-audiovisual.md §二对齐的 4 决定首帧电影感预设
+# 与 sansheng-video/references/ai-video.md 对齐的 4 决定首帧电影感预设
 CINEMA_PRESETS: dict[str, dict[str, str]] = {
     "oriental-historical-clear": {
         "anchor": "Live-action Oriental historical cinema frame, authentic East Asian people, natural skin texture",

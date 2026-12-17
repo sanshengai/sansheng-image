@@ -33,7 +33,7 @@ python3 scripts/sb.py make brief.json -o 新目录
 
 ## 发布档与专项
 
-动态作品需要进一步剪辑、字幕、配音或配乐时，交接给已安装的视频制作 Skill；使用 `sansheng-video` 时，每个新会话（含接手旧工程与局部改音）先运行它的 `python3 setup.py --show-profile`，读取返回的 `context_file`，涉及素材再读 `media_library.usage`。图像与动态生成仍沿用本 Skill 的已选方法和已有工程；按原动态手册交付的静音作品不强加声音，也不为补音更换渲染器。
+动态作品需要进一步剪辑、字幕、配音或配乐时，交接给已安装的视频制作 Skill；使用 `sansheng-video` 时，开工先运行它的 `python3 scripts/svideo.py capabilities`（或 `python3 setup.py --capabilities --json`）获取实时本机能力快照，涉及本地素材库再按需读 `media_library.usage`。图像与动态生成仍沿用本 Skill 的已选方法和已有工程；按原动态手册交付的静音作品不强加声音，也不为补音更换渲染器。
 
 - 用户要求严格验收、写作 Skill 正式发布调用：增加原文覆盖、数字条件与编造自检；教程、数据或条件判断文章再做独立计划复核。带字的成品及封面做独立看图，核对事实、逐字和缩略图吸引力。图上超过一个标题时用留白底图加精确排字。
 - 发布档尚未整合成 make 的一键步骤。现阶段按 [planning.md](references/planning.md)、[text.md](references/text.md)、[qa.md](references/qa.md) 的实际命令保留证据；不能只凭轻量总览宣布正式发布验收完成。

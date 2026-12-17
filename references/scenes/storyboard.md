@@ -62,7 +62,7 @@ I2V 视频模式下 **80% 的电影感由首帧决定**（光影、色彩、质�
 ### 写实电影／纪录片首帧闭环（无 2D 插画风格码时）
 
 当上游视频项目（如写实历史短片）不需要 2D/动画风格合同 `C01–C103`，而是需要**写实电影感首帧**时，不要绕过本 Skill 自己手拼一句 `natural light`，应调用 `stylebook.board.compile_keyframe_prompt(...)`：
-- 内置 6 套与 `sansheng-video/references/generated-audiovisual.md` 一一对应的 4 决定预设（`oriental-historical-clear`、`wuxia-backlight`、`oriental-ink-poetic`、`period-nostalgia`、`neon-night-cinema`、`bright-youth-daylight`），也可传入自定义 4 决定字典；
+- 内置 6 套与 `sansheng-video/references/ai-video.md` 一一对应的 4 决定预设（`oriental-historical-clear`、`wuxia-backlight`、`oriental-ink-poetic`、`period-nostalgia`、`neon-night-cinema`、`bright-youth-daylight`），也可传入自定义 4 决定字典；
 - 按景别自动匹配安全焦段，按时段/室内外 `setting` 自动具象光源方向、光比与空气层次，并拦截近景超广角冲突。
 
 ## 连续性规则

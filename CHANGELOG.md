@@ -4,6 +4,11 @@
 
 ## [未发布]
 
+修复分镜关键帧交接文档与提示词脚手架中的两处失效跨 Skill 引用，并同步视频能力探测命令入口；既有出图合同与配置完全兼容。
+
+**修复**
+- **分镜关键帧文档与入口对齐（`SKILL.md`、`references/scenes/storyboard.md`、`scripts/stylebook/board.py`）**：将指向已合并旧手册 `generated-audiovisual.md` 的失效引用修正为 `ai-video.md`，并将视频能力探测命令更新为现役 `svideo.py capabilities` / `setup.py --capabilities --json`。
+
 ## [2.10.4] -- 2026-12-12
 
 - 明确授权的配图可直接制作，未指定的配色和构图可按用途探索。选择码、数据维护与动态制作细节移入专项手册。
