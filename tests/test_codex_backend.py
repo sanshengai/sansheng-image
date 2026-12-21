@@ -58,6 +58,8 @@ def fake(tmp_path, monkeypatch):
     log = tmp_path / "calls.jsonl"
     monkeypatch.setenv("SANSHENG_IMAGE_CODEX", str(exe))
     monkeypatch.setenv("FAKE_CODEX_LOG", str(log))
+    monkeypatch.setenv("SANSHENG_IMAGE_CONFIG_DIR", str(tmp_path / "cfg"))
+    monkeypatch.setenv("SANSHENG_IMAGE_COOLDOWN_PATH", str(tmp_path / "cooldown.json"))
     monkeypatch.setenv("SANSHENG_IMAGE_LOG_DIR", str(tmp_path / "logs"))
     monkeypatch.setattr(B, "LOG_DIR", tmp_path / "logs")
     monkeypatch.setattr(B, "config", lambda: {})

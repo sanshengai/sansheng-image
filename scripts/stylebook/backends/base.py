@@ -56,6 +56,18 @@ def load_dotenv() -> None:
 
 
 BUSY_HINTS = ("系统繁忙", "busy", "overloaded", "capacity", "try again", "稍后再试", "no available channel", "无可用渠道")
+QUOTA_HINTS = (
+    "insufficient_quota",
+    "billing_hard_limit",
+    "billing hard limit",
+    "exceeded your current quota",
+    "quota exceeded",
+    "hard limit has been reached",
+    "monthly limit",
+    "usage limit",
+    "额度已用完",
+    "额度用完",
+)
 
 
 def classify(status: int | None, body: str) -> BackendError:
@@ -70,6 +82,9 @@ def classify(status: int | None, body: str) -> BackendError:
     # 内容被拒要先判：有的中转把审核拦截包成 429 返回（2026-09-25 实测 "may violate our content policies"），按繁忙重试只会白跑
     if any(h in low for h in ("safety", "content polic", "content_policy", "moderation", "violate", "usage polic")):
         return BackendError("policy", f"内容被服务方拒绝（{status}）。换一种描述再试。{short}", status=status)
+    # 明确额度用尽 / 月度硬封顶：不可重试，避免盲撞退避浪费时间
+    if any(h in low for h in QUOTA_HINTS):
+        return BackendError("quota", f"服务额度已用完或触及消费上限（{status}）。{short}", retryable=False, status=status)
     if status == 429 or any(h in low for h in BUSY_HINTS) or (status is not None and status >= 500):
         return BackendError("busy", f"服务繁忙或限流（{status}）。{short}", retryable=True, status=status)
     if "policy" in low:

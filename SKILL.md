@@ -29,7 +29,7 @@ metadata:
 python3 scripts/sb.py make brief.json -o 新目录
 ```
 
-少量常规插画、原型可用 `make … --prepare` 编译，交给宿主内置工具，再用 `--import-results` 导回，见 [quick.md](references/quick.md)。高密中文、特殊比例、透明底、无损或精确尺寸、批量任务按 [后端能力](references/backends.md) 选择已授权的 `make`、`batch` 或 `raw-batch`。首次配置读 [setup.md](references/setup.md)。禁止自动切换到按量付费服务。`pending_host` 表示仍待生成。
+当前会话具备内置生图工具时，默认优先用 `make … --prepare` 编译并走本端内置生图，再用 `--import-results` 导回，见 [quick.md](references/quick.md)。无内置生图、续跑既有系列需锁定模型族画风，或需高密中文、特殊比例、透明底、无损精确尺寸与批量任务时，按 [后端能力](references/backends.md) 选择已授权的 `make`、`batch` 或 `raw-batch`。触发额度上限或月度消费硬封顶时自动写入跨会话冷却账本（`sb.py cooldown status|mark|clear`），避免重复盲撞。首次配置读 [setup.md](references/setup.md)。禁止自动切换到按量付费服务。`pending_host` 表示仍待生成。
 
 ## 发布档与专项
 

@@ -4,6 +4,15 @@
 
 ## [未发布]
 
+**新增**
+- **跨会话额度冷却账本（`scripts/stylebook/backends/cooldown.py`、`sb.py cooldown`）**：遇到额度用尽或月度消费硬封顶（`insufficient_quota` / `billing_hard_limit_reached`）时自动写入本地冷却账本（默认 `~/.config/sansheng-image/cooldown.json`，可通过 `SANSHENG_IMAGE_COOLDOWN_PATH` 指定多 Agent 共享路径）。月度硬封顶自动锁定至下月 1 日 `00:00:00Z`，普通短时限额默认冷却 60 分钟；`choose()` 与授权的 `paid_fallback()` 自动避开冷却中的通道，同时提供 `sb.py cooldown status|mark|clear` 命令行管理入口。
+
+**修复**
+- **额度硬封顶错误分类（`scripts/stylebook/backends/base.py`）**：将 `429 insufficient_quota` / `billing_hard_limit_reached` 等额度耗尽报错从可重试 `busy` 修正为不可重试 `quota`，消除无意义的指数退避盲重试。
+
+**改进**
+- **通用宿主内置生图路由说明（`SKILL.md`、`references/quick.md`、`references/backends.md`）**：将 `--prepare` + `--import-results` 流程由单一 Codex 说明泛化为通用宿主内置生图优先（具备原生生图能力的宿主默认各自优先走本端，仅在续跑锁画风、用户指定或透明底/精确尺寸等专项需求时切换外部后端，并明确同系列不跨族混拼画风）。
+
 ## [2.10.5] -- 2026-12-17
 
 修复分镜关键帧交接文档与提示词脚手架中的两处失效跨 Skill 引用，并同步视频能力探测命令入口；既有出图合同与配置完全兼容。

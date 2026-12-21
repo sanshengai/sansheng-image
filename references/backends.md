@@ -1,6 +1,6 @@
 # 生图服务与报错
 
-后端适配层：`scripts/stylebook/backends/`。出图遵循双轨分工：当前会话具备内置生图工具且处理单张/少量低字常规比例图时优先走 `--prepare` + `--import-results`；高密度中文信息图、`2.35:1` 封面、无损 PNG/透明底或 ≥ 4 张批量产线，按 `~/.config/sansheng-image/config.json` 设定的主通道执行（如 OpenAI 官方 API `gpt-image-2.6-sunburst` 开启 `batch_threshold: 4` 走 5 折批跑，或 Codex 订阅额度）。未配 `config.json` 时按默认顺序回退至 Codex CLI。
+后端适配层：`scripts/stylebook/backends/`。出图默认遵循「各端就近优先、专项按需切外」：当前会话具备内置生图工具时，默认各自优先走本端 `--prepare` + `--import-results` 通道；仅在当前会话无内置生图、用户明确指定、续跑既有系列需锁定同一模型族画风，或需要高密度中文信息图、`2.35:1` 封面、无损 PNG / 透明底等专项能力时，按 `~/.config/sansheng-image/config.json` 或 `--provider` 调用外部后端（如 Codex CLI 或 OpenAI 官方 API 5 折 Batch）。同一系列/同一组图半途切通道时，应避免跨模型族静默混拼画风。未配 `config.json` 时按默认顺序回退至首个已配置且未冷却的服务。
 
 ## Codex CLI 适配（当前会话没有内置生图工具时）
 
@@ -14,9 +14,20 @@
 
 默认**不会**自动改用按张付费的服务。想允许，在 `~/.config/sansheng-image/config.json` 写 `"allow_paid_fallback": true`，并可用 `"paid_fallback_cap_usd"` 设当天估算花费上限（默认 5 美元）；达到上限后不再退。自动退到付费服务时，日志里会有一条 `fallback_to` 记录。用户明确指定了 `--provider` 时不做自动备用。
 
-## 当前会话直接生图（有内置生图工具时优先）
+## 当前会话直接生图（具备内置生图工具时优先）
 
-`sb.py make brief.json -o 目录 --prepare` 只编译并输出 `prepared.json`，由当前会话直接调用内置生图工具，再用 `--import-results` 导回；格式见 [quick.md](quick.md)。即使本机有 `codex` 命令，也使用当前会话的工具，不再启动另一个 Codex。上述 CLI 登录、子进程参数及日志说明仅适用于 CLI 适配路径；直接生图以实际工具返回为准，未知模型、费用和耗时保持未知。
+`sb.py make brief.json -o 目录 --prepare` 只编译并输出 `prepared.json`，由当前会话直接调用本端内置生图工具，再用 `--import-results` 导回；格式见 [quick.md](quick.md)。无论宿主是 Codex、Antigravity 或其他带内置生图能力的 Agent，均优先直接走本端，不再嵌套启动外部 CLI，除非涉及同系列锁画风或透明底/精确尺寸等专项需求。上述 CLI 登录、子进程参数及日志说明仅适用于 CLI 适配路径；直接生图以实际工具返回为准，未知模型、费用和耗时保持未知。
+
+## 跨会话额度冷却账本（防重复盲撞）
+
+触发 `quota` 类错误（含订阅额度耗尽及 `insufficient_quota` / `billing_hard_limit_reached` 等消费硬封顶）时，后端不重试，并自动将冷却截止时间写入账本（默认 `~/.config/sansheng-image/cooldown.json`，可用环境变量 `SANSHENG_IMAGE_COOLDOWN_PATH` 指向多 Agent 共享路径）：
+
+- **月度硬封顶自动按月冷却**：检测到 `billing_hard_limit` / `insufficient_quota` 等硬上限错误时，冷却截止时间自动记至下月 1 日 `00:00:00Z`，避免短期内反复盲撞。
+- **普通短时限额**：默认冷却 60 分钟；后续进程自动跳过冷却中的自动探测通道，或直接拦截已冷却的指定通道并提示剩余时间。
+- **手动查询与管理**：
+  - 查看状态：`python3 scripts/sb.py cooldown status`
+  - 登记冷却：`python3 scripts/sb.py cooldown mark --provider openai --monthly-reset --reason "monthly hard limit"`（或 `--minutes 180` / `--until <ISO-UTC>`）
+  - 清理冷却：`python3 scripts/sb.py cooldown clear --provider openai`（不传 `--provider` 清空全部；临时单次绕过可设 `SANSHENG_IMAGE_IGNORE_COOLDOWN=1`）
 
 ## 外部服务
 
@@ -68,6 +79,6 @@
 | verify | 403 且提到组织验证 | OpenAI 要求先完成组织验证：platform.openai.com → Settings → Organization → Verify |
 | policy | 内容被拒 | 不重试，换一种描述 |
 | network | 连不上 | 重试；仍不行检查网络或 `*_BASE_URL` |
-| quota | Codex 额度用完 | 不重试；等额度重置，或允许付费备用（见上） |
+| quota | 订阅额度用完或触及月度消费硬封顶（`insufficient_quota` / `billing_hard_limit_reached`） | 不重试；自动写入跨会话冷却账本（硬封顶锁至下月 1 日 `00:00:00Z`，短限默认 60 分钟），用 `sb.py cooldown status` 查看，或按授权切换未冷却备用通道 |
 
 每次请求（成功与失败）都记进 `logs/cost.jsonl`（可用 `SANSHENG_IMAGE_LOG_DIR` 改位置），含估算费用、当前调用累计耗时 `seconds`（含此前重试等待）和本次尝试耗时 `attempt_seconds`。Codex 通道同样写入此日志（含 `tokens`）。

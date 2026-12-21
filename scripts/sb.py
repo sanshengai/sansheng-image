@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""叁笙生图命令行入口：python3 scripts/sb.py <命令> ...
+"""画风生图命令行入口：python3 scripts/sb.py <命令> ...
 
 命令：
   compile  <清单.json>                 编译出提示词（不出图）
@@ -905,6 +905,41 @@ def cmd_pptx(a) -> int:
         return cp.returncode
 
 
+def cmd_cooldown(a) -> int:
+    from stylebook.backends.base import load_dotenv
+    from stylebook.backends import cooldown as CD
+    load_dotenv()
+    if a.action == "status":
+        print(json.dumps({
+            "ledger": str(CD.ledger_path()),
+            "ignore_cooldown": CD.ignore_cooldown(),
+            "active": CD.list_active(),
+        }, ensure_ascii=False, indent=2))
+        return 0
+    if a.action == "mark":
+        if not a.provider:
+            print("mark 需要指定 --provider", file=sys.stderr)
+            return 2
+        try:
+            entry = CD.mark(
+                a.provider,
+                minutes=a.minutes,
+                until_utc=a.until,
+                monthly_reset=a.monthly_reset,
+                reason=a.reason or "",
+            )
+        except ValueError as e:
+            print(str(e), file=sys.stderr)
+            return 2
+        print(json.dumps({"ledger": str(CD.ledger_path()), "marked": entry}, ensure_ascii=False, indent=2))
+        return 0
+    if a.action == "clear":
+        removed = CD.clear(a.provider)
+        print(json.dumps({"ledger": str(CD.ledger_path()), "cleared": removed}, ensure_ascii=False, indent=2))
+        return 0
+    return 2
+
+
 def main(argv=None) -> int:
     actual_argv = sys.argv[1:] if argv is None else argv
     # 动态与分件入口只检查现有环境，绝不沿用静态入口的自动 pip 安装。
@@ -944,6 +979,14 @@ def main(argv=None) -> int:
     p = sub.add_parser("setup"); p.add_argument("--provider"); p.add_argument("--model"); p.add_argument("--quality")
     p.add_argument("--batch-threshold", type=int, help="OpenAI 官方接口自动走 5 折 Batch API 的张数阈值（0=关闭）")
     p.add_argument("--no-test", action="store_true"); p.add_argument("--env-template", action="store_true"); p.set_defaults(fn=cmd_setup)
+    p = sub.add_parser("cooldown", help="查看、登记或清理生图服务额度冷却账本（防多会话重复盲撞）")
+    p.add_argument("action", choices=["status", "mark", "clear"])
+    p.add_argument("--provider", help="服务名，如 codex / openai / gemini（clear 不传则清空全部）")
+    p.add_argument("--minutes", type=int, default=None, help="冷却分钟数（默认 60）")
+    p.add_argument("--until", help="显式指定恢复的 ISO UTC 时间，如 2027-01-01T00:00:00+00:00")
+    p.add_argument("--monthly-reset", action="store_true", help="锁定至下月 1 日 00:00:00Z（适用于月度赠金/消费硬封顶）")
+    p.add_argument("--reason", default="", help="记录原因")
+    p.set_defaults(fn=cmd_cooldown)
     p = sub.add_parser("inbox"); p.add_argument("manifests", nargs="+"); p.add_argument("-d", "--dir", required=True); p.set_defaults(fn=cmd_inbox)
     p = sub.add_parser("qa"); p.add_argument("image"); p.add_argument("--style", required=True); p.add_argument("--text", help="应有文字，用 | 分隔")
     p.add_argument("--contract", help="本地候选合同 JSON；按此修订版验收，不读取正式样式合同")

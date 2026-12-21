@@ -3,8 +3,9 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
-def _no_real_codex(monkeypatch):
+def _no_real_codex(tmp_path, monkeypatch):
     monkeypatch.setenv("SANSHENG_IMAGE_CODEX", "/nonexistent/codex")
+    monkeypatch.setenv("SANSHENG_IMAGE_COOLDOWN_PATH", str(tmp_path / "test-cooldown.json"))
     try:
         from stylebook.backends import providers
         providers._CODEX_LOGIN.clear()

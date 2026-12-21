@@ -13,6 +13,7 @@ from pathlib import Path
 
 from ..contract import ROOT
 from .base import CONFIG_DIR, BackendError, Result, load_dotenv, now
+from . import cooldown as _cooldown
 from . import openai_batch as _openai_batch
 from . import providers as _providers
 from .providers import PROVIDERS
@@ -50,16 +51,42 @@ def configured(name: str) -> bool:
 def choose(provider: str | None = None, model: str | None = None, need_refs: bool = False) -> tuple[str, str]:
     load_dotenv()
     cfg = config()
+    explicit = provider is not None
     name = provider or cfg.get("provider")
     if not name:
-        for cand in ("codex", "openai", "seedream", "dashscope", "gemini", "openrouter"):
-            if configured(cand) and (PROVIDERS[cand]["refs"] or not need_refs):
-                name = cand
-                break
+        # 严守零静默付费边界：若免费的 codex 已就绪，不得因 codex 冷却而绕过 allow_paid_fallback 静默升级到按量付费服务
+        if configured("codex"):
+            name = "codex"
+        else:
+            cooled: list[tuple[str, dict]] = []
+            for cand in ("openai", "seedream", "dashscope", "gemini", "openrouter"):
+                if configured(cand) and (PROVIDERS[cand]["refs"] or not need_refs):
+                    cd = _cooldown.active_cooldown(cand)
+                    if cd:
+                        cooled.append((cand, cd))
+                        continue
+                    name = cand
+                    break
+            if not name and cooled:
+                cooled.sort(key=lambda pair: pair[1]["until_utc"])
+                first_name, first_cd = cooled[0]
+                raise BackendError(
+                    "quota",
+                    f"所有已配置的生图服务均处于额度冷却中（最早恢复：{first_name} @ {first_cd['until_utc']}）。"
+                    f"可运行 `python3 scripts/sb.py cooldown status` 查看，或确认恢复后执行 `cooldown clear`。",
+                )
     if not name:
         raise BackendError("unconfigured", "没有可用的生图服务。运行 setup 选一家，或用 inbox 生成提示词清单到任意工具里出图。")
     if name not in PROVIDERS:
         raise BackendError("bad_request", f"未知服务 {name}，可选：{list(PROVIDERS)}")
+    cd = _cooldown.active_cooldown(name)
+    if cd:
+        raise BackendError(
+            "quota",
+            f"服务 {name} 正处于额度冷却中（至 {cd['until_utc']}，剩余约 {cd['remaining_minutes']} 分钟；"
+            f"原因：{cd['reason'] or 'quota'}）。如需强制尝试，先执行 `python3 scripts/sb.py cooldown clear {name}` "
+            f"或设置 `SANSHENG_IMAGE_IGNORE_COOLDOWN=1`。",
+        )
     mdl = model or (cfg.get("model") if cfg.get("provider") == name else None) or PROVIDERS[name]["default_model"]
     return name, mdl
 
@@ -101,18 +128,28 @@ def generate_openai_batch(
     cfg = config()
     _, mdl = choose("openai", model, need_refs=any(j.get("refs") for j in jobs))
     q = quality or cfg.get("quality", "normal")
-    return _openai_batch.run_openai_batch(
-        jobs,
-        model=mdl,
-        quality=q,
-        state_file=state_file,
-        poll_interval=poll_interval,
-        timeout=timeout,
-        sleep=sleep,
-        log=log,
-        estimate_fn=_estimate,
-        record_log=_log,
-    )
+    try:
+        res_map = _openai_batch.run_openai_batch(
+            jobs,
+            model=mdl,
+            quality=q,
+            state_file=state_file,
+            poll_interval=poll_interval,
+            timeout=timeout,
+            sleep=sleep,
+            log=log,
+            estimate_fn=_estimate,
+            record_log=_log,
+        )
+    except BackendError as e:
+        if e.kind == "quota":
+            _cooldown.record_quota_error("openai", str(e))
+        raise
+    for v in res_map.values():
+        if isinstance(v, BackendError) and v.kind == "quota":
+            _cooldown.record_quota_error("openai", str(v))
+            break
+    return res_map
 
 
 def _log(rec: dict) -> None:
@@ -150,7 +187,7 @@ def paid_fallback(need_refs: bool) -> str | None:
     if _spent_today() >= cap:
         return None
     for cand in PAID:
-        if configured(cand) and (PROVIDERS[cand]["refs"] or not need_refs):
+        if configured(cand) and (PROVIDERS[cand]["refs"] or not need_refs) and not _cooldown.active_cooldown(cand):
             return cand
     return None
 
@@ -158,14 +195,17 @@ def paid_fallback(need_refs: bool) -> str | None:
 def generate(prompt: str, out: Path, *, size: tuple[int, int], aspect: str = "1:1", refs: list[Path] | None = None,
              provider: str | None = None, model: str | None = None, quality: str | None = None,
              max_attempts: int = 4, sleep=time.sleep, tag: str = "") -> Result:
-    """自动选服务时首选 Codex；Codex 失败且允许付费备用时，退到已配置的付费服务并在日志里写明原因。"""
+    """自动选服务时首选 Codex；Codex 失败或冷却中且允许付费备用时，退到未冷却的已配置付费服务并在日志里写明原因。"""
     refs = refs or []
-    name, mdl = choose(provider, model, need_refs=bool(refs))
+    name: str | None = None
     try:
+        name, mdl = choose(provider, model, need_refs=bool(refs))
         return _generate_with(name, mdl, prompt, out, size=size, aspect=aspect, refs=refs, quality=quality,
                               max_attempts=max_attempts, sleep=sleep, tag=tag)
     except BackendError as e:
-        alt = paid_fallback(bool(refs)) if (name == "codex" and provider is None and e.kind != "policy") else None
+        codex_cooled = (name is None and provider is None and e.kind == "quota" and "服务 codex 正处于额度冷却中" in str(e))
+        can_fb = provider is None and e.kind != "policy" and (name == "codex" or codex_cooled)
+        alt = paid_fallback(bool(refs)) if can_fb else None
         if not alt:
             raise
         _log({"tag": tag, "provider": "codex", "ok": False, "fallback_to": alt, "kind": e.kind, "msg": str(e)[:160]})
@@ -204,8 +244,10 @@ def _generate_with(name: str, mdl: str, prompt: str, out: Path, *, size: tuple[i
         except BackendError as e:
             last = e
             finished = now()
+            cd_entry = _cooldown.record_quota_error(name, str(e)) if e.kind == "quota" else None
             _log({"tag": tag, "provider": name, "model": current, "ok": False, "attempts": attempts, "kind": e.kind, "msg": str(e)[:160],
-                  "seconds": round(finished - t0, 1), "attempt_seconds": round(finished - attempt_t0, 1)})
+                  "seconds": round(finished - t0, 1), "attempt_seconds": round(finished - attempt_t0, 1),
+                  **({"cooldown_until": cd_entry["until_utc"]} if cd_entry else {})})
             if not e.retryable:
                 break
             busy_streak = busy_streak + 1 if e.kind == "busy" else 0

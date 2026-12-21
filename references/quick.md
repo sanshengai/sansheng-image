@@ -43,15 +43,15 @@ python3 scripts/sb.py make brief.json -o 新目录
 
 Agent 看总览并按需打开原图：字是否准确、主体与关系有无错画、裁切有无损失。源码绑定变化或像素失败的候选不能采用。报告中 `pending_visual_review` 只说明像素预检通过，未证明内容或吸引力；当前首版没有自动回写看图采用或单张返修，应保留宿主看图结论，并另开候选目录修图。
 
-## 当前会话直接使用 Codex 内置生图
+## 当前会话直接使用宿主内置生图
 
-当前会话有内置生图工具时，优先使用以下流程，即使本机已经安装并登录 Codex CLI。由当前会话直接出图，不通过 `codex exec` 或其他助手再启动另一个 Codex。
+当前会话具备内置生图工具（如 Codex、Antigravity 等带原生生图能力的宿主）时，默认各自优先走本端内置生图通道，不再因张数把常规生图任务强行切往外部 CLI；即使本机安装了其他 CLI，也优先由当前会话直接出图，不额外嵌套启动同类子进程。仅当用户明确指定外部通道、续跑存量系列需锁定同一模型族画风，或需要透明底、无损精确尺寸、高密中文排字等专项能力时，再按 [后端能力](backends.md) 选择对应外部后端。
 
 ```sh
 python3 scripts/sb.py make brief.json -o 新目录 --prepare
 ```
 
-这一步不调用外部服务，输出状态 `pending_host`。按 `prepared.json` 的每个任务，将完整 `compiled.prompt` 和全部 `compiled.references[].path` 交给内置工具，不再改写锁定层。保存内置工具原图及实际调用参数，以 `python3 scripts/sb.py make brief.json --prepared prepared.json --import-results host-results.json -o 新目录` 导回；保留原 brief 参数，并使用准备步骤实际输出的 prepared 路径。记录格式见下例。未知底层模型和费用保持 `null`；`seconds` 是工具调用实测耗时，可为 `null`。导回报告的总耗时只涵盖导回和导出，完整流程应另行计时。
+这一步不调用外部服务，输出状态 `pending_host`。按 `prepared.json` 的每个任务，将完整 `compiled.prompt` 和全部 `compiled.references[].path` 交给当前宿主内置工具，不再改写锁定层。保存原图及实际调用参数，以 `python3 scripts/sb.py make brief.json --prepared prepared.json --import-results host-results.json -o 新目录` 导回；保留原 brief 参数，并使用准备步骤实际输出的 prepared 路径。记录格式见下例（`provider` 填实际宿主通道，如 `codex_builtin` / `host_builtin`）。未知底层模型和费用保持 `null`；`seconds` 是工具调用实测耗时，可为 `null`。导回报告的总耗时只涵盖导回和导出，完整流程应另行计时。
 
 ```json
 {
