@@ -4,6 +4,8 @@
 
 ## [未发布]
 
+## [2.11.0] -- 2026-12-21
+
 **新增**
 - **跨会话额度冷却账本（`scripts/stylebook/backends/cooldown.py`、`sb.py cooldown`）**：遇到额度用尽或月度消费硬封顶（`insufficient_quota` / `billing_hard_limit_reached`）时自动写入本地冷却账本（默认 `~/.config/sansheng-image/cooldown.json`，可通过 `SANSHENG_IMAGE_COOLDOWN_PATH` 指定多 Agent 共享路径）。月度硬封顶自动锁定至下月 1 日 `00:00:00Z`，普通短时限额默认冷却 60 分钟；`choose()` 与授权的 `paid_fallback()` 自动避开冷却中的通道，同时提供 `sb.py cooldown status|mark|clear` 命令行管理入口。
 
