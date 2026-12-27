@@ -44,6 +44,8 @@ A character scene can carry a narrative; steps and relationships can explain a m
 
 ### Xiaohongshu: from cover to closing checklist
 
+[Education cards](references/education-cards.md) typeset five mixable layouts offline, including proportional screenshot crops and 360px previews.
+
 The same paper-sculpture treatment across a cover, an overview and a closing checklist, selected from a six-page afternoon-tea example.
 
 [![C27 layered paper sculpture: three Xiaohongshu sample pages](./assets/readme/xiaohongshu-series.webp)](https://sanshengai.top/tools/image/#u=xhs&s=C27)

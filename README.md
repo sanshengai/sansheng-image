@@ -44,6 +44,8 @@
 
 ### 小红书：从封面到收尾
 
+[教育图卡](references/education-cards.md)可直接排真题、操作截图、改前改后、知识图解和复习清单，离线检查 360 像素宽预览。
+
 同一种纸雕语言，贯穿封面、内容页和收尾清单。下图选自「一桌下午茶」六页样图中的三页。
 
 [![C27 纸雕层叠：小红书封面、内容页与采购清单三页选样](./assets/readme/xiaohongshu-series.webp)](https://sanshengai.top/tools/image/#u=xhs&s=C27)

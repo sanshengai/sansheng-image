@@ -19,6 +19,7 @@
   motion <图> --template glow --region x,y,w,h  局部动效 GIF（可选子板块，见 references/motion.md）
   qa-leak <成图> <参考图>                      串味报告：参考图局部是否被原样搬进成图（只报告）
   qa-palette <图> --family sea               色板偏差报告（只报告，不拒绝）
+  xhs-cards <计划.json> --note 篇号 -o 新目录  本地教育图卡与手机预览
   sheet  <定妆图> <图>... -o 输出.png    一致性对照网格（--thumbs 看缩略图可辨认）
   matrix <风格码> [--only T1,T2]        8 道标准题测试矩阵（断点续跑、成本记账）
   build  [--private] [--gallery]        由风格合同生成 registry.json；--gallery 生成选择器（index.html + img/）；--advanced 生成旧完整画廊
@@ -350,6 +351,16 @@ def cmd_qa_leak(a) -> int:
         print(str(e), file=sys.stderr)
         return 2
     print(json.dumps(r, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_xhs_cards(a) -> int:
+    from stylebook.xhs_cards import make
+    try:
+        print(make(a.plan, a.note, a.out))
+    except (OSError, ValueError) as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
     return 0
 
 
@@ -943,7 +954,7 @@ def cmd_cooldown(a) -> int:
 def main(argv=None) -> int:
     actual_argv = sys.argv[1:] if argv is None else argv
     # 动态与分件入口只检查现有环境，绝不沿用静态入口的自动 pip 安装。
-    if (not actual_argv or actual_argv[0] not in {"animate", "layers", "catalog"}) and FR.ensure_dependencies(actual_argv):
+    if (not actual_argv or actual_argv[0] not in {"animate", "layers", "catalog", "xhs-cards"}) and FR.ensure_dependencies(actual_argv):
         return 2
     ap = argparse.ArgumentParser(prog="sb", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1035,6 +1046,11 @@ def main(argv=None) -> int:
     p.add_argument("--light", type=int, default=0); p.add_argument("--sat", type=int, default=0)
     p.add_argument("--hex", nargs="*", help="直接给色板 hex")
     p.set_defaults(fn=cmd_qa_palette)
+    p = sub.add_parser("xhs-cards", help="本机精确排字与真屏等比放置，不调用生成服务")
+    p.add_argument("plan")
+    p.add_argument("--note", required=True, type=int)
+    p.add_argument("-o", "--out", required=True)
+    p.set_defaults(fn=cmd_xhs_cards)
     p = sub.add_parser("sheet"); p.add_argument("images", nargs="+"); p.add_argument("-o", "--out", required=True)
     p.add_argument("--thumbs", action="store_true", help="单图缩成 46/66/128 像素检查可辨认"); p.set_defaults(fn=cmd_sheet)
     p = sub.add_parser("matrix"); p.add_argument("style"); p.add_argument("--only", help="只跑这些题，逗号分隔")

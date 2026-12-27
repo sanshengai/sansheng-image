@@ -17,6 +17,8 @@ metadata:
 
 先读 [route.md](references/route.md)：判断场景（封面、文章插图、小红书、PPT、信息图、漫画、视频分镜首帧 `board`），只读该场景手册和它点名的库，不一次读完所有参考文件。日常单图、教材、音乐封面等读 [quick.md](references/quick.md)；各类图的页序速查在 [recipes.md](references/recipes.md)。给视频模型出首帧或关键帧时，必须走 `board`（`storyboard-frame`）场景与 4 决定摄影编译（[scenes/storyboard.md](references/scenes/storyboard.md)），不绕过编译层直接裸调底层生图接口。
 
+小红书教育图卡可按[本地排字手册](references/education-cards.md)运行 `sb.py xhs-cards`。只做精确排字和等比贴图时跳过生图服务。
+
 先按 [内容取舍与评审](references/editorial-review.md) 明确读者、展示环境和沟通目标；场景默认画风只是候选。
 
 1. 完整读内容，挑真正值得画的观点与关系，再写 `brief.json`：整组用途、画风、色彩、选择理由；每张仅位置、读者应明白的一句话、画面、图上的字。有原文时保留实际源文件和准确位置引用。图上的数字、引号里的话、英文专名必须在原文里找得到；自己算出来的数字在该条文字上写 `derived` 说明算法，否则 `make`、`batch` 直接报错。已有视觉足够时可以不新增图。
