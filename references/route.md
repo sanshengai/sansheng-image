@@ -30,6 +30,7 @@
 - 平台尺寸与画幅：[lib/platform-specs.md](lib/platform-specs.md)
 - PPT 页型、页规格卡、备注：[lib/ppt-pages.md](lib/ppt-pages.md)
 - 出图后检查与返修：[lib/post-checks.md](lib/post-checks.md)
+- 精准视觉控词、温柔力量色系与知识词条卡范式：[lib/visual-vocabulary.md](lib/visual-vocabulary.md)
 
 ## 第三步：画风与一致性
 

@@ -548,6 +548,122 @@
       ]
     },
     {
+      "id": "roserock",
+      "name": "雾玫岩灰",
+      "en": "Rose & Slate",
+      "group": "温柔力量",
+      "story": "雾气散在石板与干玫瑰之间，温柔里带着不轻飘的沉着分寸。",
+      "colors": [
+        {
+          "name": "雾玫粉 dusty rose",
+          "hex": "#D9B2B3"
+        },
+        {
+          "name": "岩蓝灰 slate blue",
+          "hex": "#6E7F8D"
+        },
+        {
+          "name": "深可可 deep cocoa",
+          "hex": "#7A6256"
+        },
+        {
+          "name": "柔雾粉 pale rose mist",
+          "hex": "#E7D5D2"
+        },
+        {
+          "name": "象牙纸底 ivory paper",
+          "hex": "#F4EEE7"
+        }
+      ]
+    },
+    {
+      "id": "sagesand",
+      "name": "鼠尾暖沙",
+      "en": "Sage & Sand",
+      "group": "温柔力量",
+      "story": "风掠过鼠尾草坡与暖沙丘，柔和开阔，看久了眼睛依然松弛。",
+      "colors": [
+        {
+          "name": "鼠尾草绿 sage green",
+          "hex": "#A8B8A1"
+        },
+        {
+          "name": "苔岩灰绿 moss grey",
+          "hex": "#8A907F"
+        },
+        {
+          "name": "深胡桃 deep walnut",
+          "hex": "#57483F"
+        },
+        {
+          "name": "暖沙米 warm sand",
+          "hex": "#E8DDCC"
+        },
+        {
+          "name": "淡宣纸 light rice paper",
+          "hex": "#F4EFE6"
+        }
+      ]
+    },
+    {
+      "id": "cardamom",
+      "name": "豆蔻奶油",
+      "en": "Cardamom & Cream",
+      "group": "温柔力量",
+      "story": "青瓷般微凉的豆蔻青托着一盏奶油杏，角落点一抹暖陶粉。",
+      "colors": [
+        {
+          "name": "豆蔻青 cardamom celadon",
+          "hex": "#A9C6BC"
+        },
+        {
+          "name": "陶粉 terracotta blush",
+          "hex": "#C98F84"
+        },
+        {
+          "name": "焦糖深棕 roasted chestnut",
+          "hex": "#7C5E4E"
+        },
+        {
+          "name": "奶油杏 cream apricot",
+          "hex": "#F0E4D6"
+        },
+        {
+          "name": "瓷白暖米 porcelain cream",
+          "hex": "#F7F1E8"
+        }
+      ]
+    },
+    {
+      "id": "wheatfrost",
+      "name": "麦穗雾凇",
+      "en": "Wheat & Frost",
+      "group": "温柔力量",
+      "story": "晨光漫过哑光麦穗与霜林，既有丰收的暖意，又收得住克制分寸。",
+      "colors": [
+        {
+          "name": "麦穗金 matte wheat gold",
+          "hex": "#D8B76A"
+        },
+        {
+          "name": "雾凇绿 frost pine",
+          "hex": "#879989"
+        },
+        {
+          "name": "暖墨炭 warm bronze ink",
+          "hex": "#595650"
+        },
+        {
+          "name": "浅燕麦 pale oat",
+          "hex": "#E6D9BE"
+        },
+        {
+          "name": "亚麻奶白 linen paper",
+          "hex": "#F4F0E8"
+        }
+      ]
+    },
+    {
       "id": "brand",
       "name": "品牌自定义",
       "colors": []

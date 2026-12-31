@@ -96,6 +96,11 @@ def test_three_otherwise_valid_works_reject_the_cardinality_rule(tmp_path):
     lambda d: d['cards']['qinglv'][0].update(sha256='unknown'),
     lambda d: d.update(comparisons=[]),
     lambda d: d.update(comparisons=[{}]),
+    lambda d: d['pending_review'].pop(),
+    lambda d: d['pending_review'].append('qinglv'),
+    lambda d: d['pending_review'].append('nosuchpal'),
+    lambda d: d['pending_review'].append(d['pending_review'][0]),
+    lambda d: d.update(pending_review='roserock'),
 ])
 def test_palette_selection_is_explicit_and_nonportrait(tmp_path, mutate):
     doc = copy.deepcopy(BD.palette_showcase())
@@ -104,6 +109,13 @@ def test_palette_selection_is_explicit_and_nonportrait(tmp_path, mutate):
     source.write_text(json.dumps(doc))
     with pytest.raises(ValueError):
         BD.palette_showcase(source)
+
+
+def test_palette_pending_review_accepts_disjoint_new_palettes_only():
+    doc = BD.palette_showcase()
+    assert set(doc['pending_review']) == {'cardamom', 'roserock', 'sagesand', 'wheatfrost'}
+    assert set(doc['cards']).isdisjoint(doc['pending_review'])
+    assert (set(doc['cards']) | set(doc['pending_review'])) == BD._pal_ids()
 
 
 def test_changed_reviewed_image_fails_real_picker_before_writes(tmp_path, monkeypatch):

@@ -9,7 +9,7 @@ from stylebook import data as D  # noqa: E402
 
 def test_counts():
     assert len(D.structures()) == 24
-    assert len(D.palettes()["palettes"]) == 20
+    assert len(D.palettes()["palettes"]) == 24
     assert len(D.scenes()) == 13  # 动图已下架（旧版 motion 命令保留）；2.6 新增海报
     assert "motion" not in D.scenes()
     fams = {f["family"] for f in D.formats().values()}
@@ -118,3 +118,20 @@ def test_demoted_styles_keep_prior_admission_record():
     for code in ("C01", "C08", "C25", "C32", "C58"):
         ev = CT.load(code)["evidence"]
         assert ev["admission"] == "pending" and ev["prior"]["revision"] < CT.load(code)["revision"], code
+
+
+def test_gentle_strength_palettes_registered():
+    from stylebook import stylecode as SC
+    pals = {p["id"]: p for p in D.palettes()["palettes"]}
+    expected = {
+        "roserock": {"#D9B2B3", "#6E7F8D", "#7A6256", "#F4EEE7"},
+        "sagesand": {"#A8B8A1", "#8A907F", "#57483F", "#E8DDCC"},
+        "cardamom": {"#A9C6BC", "#C98F84", "#7C5E4E", "#F0E4D6"},
+        "wheatfrost": {"#D8B76A", "#879989", "#595650", "#F4F0E8"},
+    }
+    for pid, core_hexes in expected.items():
+        p = pals[pid]
+        assert p["group"] == "温柔力量" and p["en"] and p["story"]
+        assert len(p["colors"]) == 5
+        assert core_hexes <= {c["hex"] for c in p["colors"]}, pid
+        assert SC.validate(SC.parse(f"sb2:xhs/C31-{pid}")) == []

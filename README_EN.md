@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://sanshengai.top/tools/image/">
-    <img src="./assets/readme/gallery-entry.webp" width="100%" alt="Open the visual gallery: browse 86 styles and 18 named palettes, with real pencil, screen-print, ink and woodblock examples">
+    <img src="./assets/readme/gallery-entry.webp" width="100%" alt="Open the visual gallery: browse 86 styles and 22 named palettes, with real pencil, screen-print, ink and woodblock examples">
   </a>
 </p>
 
@@ -16,7 +16,7 @@
 
 <p align="center"><a href="#start-in-three-steps">Install and try</a> · <a href="#see-the-outputs">Still examples</a> · <a href="#let-a-paragraph-explain-itself-in-motion">Motion demo</a> · <a href="./CHANGELOG.md">Changelog</a></p>
 
-> Public beta: 86 styles can be browsed and 18 named palettes selected. Eight styles, C91–C98, currently pass formal admission. Browsing, prompt compilation, and validation for an actual use are different states. See [capability boundaries](#current-capabilities-and-boundaries).
+> Public beta: 86 styles can be browsed and 22 named palettes selected. Eight styles, C91–C98, currently pass formal admission. Browsing, prompt compilation, and validation for an actual use are different states. See [capability boundaries](#current-capabilities-and-boundaries).
 
 <!-- PROMO_VIDEO:START -->
 <!-- Reserved for the promotional film: insert its heading, real poster and playback link between these markers when ready. Keep hidden until then. -->

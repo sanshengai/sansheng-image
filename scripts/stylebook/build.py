@@ -401,8 +401,15 @@ def palette_showcase(path: Path | None = None) -> dict:
     """客户色卡是选片记录，不是把所有换色实验自动上墙。"""
     path = Path(path) if path else CT.ROOT / "gallery/palette-showcase.json"
     doc = json.loads(path.read_text(encoding="utf-8"))
+    pal_ids = _pal_ids()
+    pending = doc.get("pending_review", []) if isinstance(doc, dict) else None
     if (not isinstance(doc, dict) or type(doc.get("schema_version")) is not int or doc["schema_version"] != 1
-            or not isinstance(doc.get("cards"), dict) or set(doc["cards"]) != _pal_ids()
+            or not isinstance(doc.get("cards"), dict) or not doc["cards"]
+            or not isinstance(pending, list)
+            or any(not isinstance(p, str) for p in pending)
+            or len(set(pending)) != len(pending)
+            or not set(doc["cards"]).isdisjoint(pending)
+            or (set(doc["cards"]) | set(pending)) != pal_ids
             or not isinstance(doc.get("comparisons"), list)
             or not doc["comparisons"]
             or any(not isinstance(code, str) or not re.fullmatch(r"C\d{2,3}", code) for code in doc["comparisons"])

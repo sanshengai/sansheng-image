@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://sanshengai.top/tools/image/">
-    <img src="./assets/readme/gallery-entry.webp" width="100%" alt="打开叁笙生图视觉看板：浏览彩铅、丝网印、水墨、木版画等 86 种画风与 18 套色系">
+    <img src="./assets/readme/gallery-entry.webp" width="100%" alt="打开叁笙生图视觉看板：浏览彩铅、丝网印、水墨、木版画等 86 种画风与 22 套色系">
   </a>
 </p>
 
@@ -16,7 +16,7 @@
 
 <p align="center"><a href="#三步开始">安装与试用</a> · <a href="#看实际效果">静态样图</a> · <a href="#让文章里的一段话动起来">动态演示</a> · <a href="./CHANGELOG.md">更新日志</a></p>
 
-> 公开 beta：86 种画风可浏览，18 套命名色系可选；其中 C91–C98 共 8 款已正式准入。可浏览、可编译与通过实际用途验收是不同状态，详见 [能力边界](#当前能力与边界)。
+> 公开 beta：86 种画风可浏览，22 套命名色系可选；其中 C91–C98 共 8 款已正式准入。可浏览、可编译与通过实际用途验收是不同状态，详见 [能力边界](#当前能力与边界)。
 
 <!-- PROMO_VIDEO:START -->
 <!-- 宣传视频固定插入位：成片完成后，在这对标记之间加入标题、真实封面与播放链接；上线前保持隐藏。 -->
