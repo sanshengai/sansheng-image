@@ -1,5 +1,9 @@
 # Third-party notices
 
+## Palette postcard lettering
+
+The WOFF2 data in `gallery/motion.css` is a renamed subset of [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng). Copyright 2018 The Ma Shan Zheng Project Authors. The [SIL Open Font License 1.1](gallery/fonts/OFL.txt) applies to this subset.
+
 ## Motion example font
 
 `examples/motion/*/assets/serif.otf` contains reviewed subsets of Noto Serif CJK SC Bold: the three legacy examples retain their original subset, while newer examples use the characters required by their own text. The font name tables record copyright © 2017–2024 Adobe. The subset is distributed under the SIL Open Font License 1.1, reproduced in `examples/motion/FONT-LICENSE.txt`; upstream: https://github.com/notofonts/noto-cjk/tree/main/Serif. It is not covered by this repository's MIT code license. The subset SHA-256 is recorded in `examples/motion/manifest.json` and checked by the public exporter.

@@ -59,7 +59,7 @@ def adjust(hex_color: str, light: int = 0, sat: int = 0) -> str:
 
 
 def resolve(family: str, light: int = 0, sat: int = 0, custom: list[str] | None = None) -> list[dict]:
-    """返回 [{name, hex}]；family=orig 返回空（沿用样式自己的颜色）。"""
+    """保留角色和权重，只调整 HEX；family=orig 返回空（沿用样式自己的颜色）。"""
     if family == "orig":
         return []
     if family == "brand":
@@ -71,7 +71,7 @@ def resolve(family: str, light: int = 0, sat: int = 0, custom: list[str] | None 
         if family not in fams:
             raise ValueError(f"未知色系 {family}")
         base = fams[family]["colors"]
-    return [{"name": c["name"], "hex": adjust(c["hex"], light, sat)} for c in base]
+    return [{**c, "hex": adjust(c["hex"], light, sat)} for c in base]
 
 
 def luma(hex_color: str) -> float:
@@ -80,26 +80,45 @@ def luma(hex_color: str) -> float:
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-def swatch_png(hexes: list[str], *, size: tuple[int, int] = (1024, 256)):
-    """无字色带：按顺序等宽排开，内容寻址缓存，同一组颜色永远得到同一个文件。"""
+SWATCH_VERSION = "weighted-v2"
+
+
+def swatch_png(hexes: list[str], *, weights: list[float] | None = None, size: tuple[int, int] = (1024, 256)):
+    """纯色无字参考条。按累计宽度取整，无角色的自定义色沿用等宽。"""
     import hashlib
+    import json
     import os
     import tempfile
     from pathlib import Path
 
-    from PIL import Image, ImageDraw
+    from PIL import Image
 
-    key = hashlib.sha256("|".join(h.upper() for h in hexes).encode()).hexdigest()[:16]
+    if not hexes or size[0] < len(hexes) or size[1] < 1:
+        raise ValueError("色带需要颜色和足够的像素")
+    if weights is None:
+        weights = [1] * len(hexes)
+    if len(weights) != len(hexes) or any(type(w) not in (int, float) or not math.isfinite(w) or w <= 0 for w in weights):
+        raise ValueError("色带权重须与颜色一一对应，且为有限正数")
+    key_data = [SWATCH_VERSION, [h.upper() for h in hexes], weights, size]
+    key = hashlib.sha256(json.dumps(key_data).encode()).hexdigest()[:16]
     root = Path(os.environ.get("SANSHENG_IMAGE_CACHE") or Path(tempfile.gettempdir()) / "sansheng-image-cache")
     root.mkdir(parents=True, exist_ok=True)
     path = root / f"swatch-{key}.png"
     if not path.exists():
-        img = Image.new("RGB", size, "#FFFFFF")
-        draw = ImageDraw.Draw(img)
-        w = size[0] / max(1, len(hexes))
-        for i, h in enumerate(hexes):
-            draw.rectangle([round(i * w), 0, round((i + 1) * w), size[1]], fill=h)
-        tmp = path.with_suffix(".tmp")
-        img.save(tmp, "PNG")
-        tmp.replace(path)
+        img = Image.new("RGB", size)
+        total, cumulative, start = sum(weights), 0, 0
+        for i, (colour, weight) in enumerate(zip(hexes, weights)):
+            cumulative += weight
+            end = round(size[0] * cumulative / total)
+            end = min(size[0] - len(hexes) + i + 1, max(start + 1, end))
+            img.paste(colour, (start, 0, end, size[1]))
+            start = end
+        # 多个并行任务可能共用同一色带，避免同时写入同一个临时文件。
+        with tempfile.NamedTemporaryFile(dir=root, delete=False) as f:
+            tmp = Path(f.name)
+        try:
+            img.save(tmp, "PNG")
+            tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
     return path

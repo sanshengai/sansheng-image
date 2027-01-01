@@ -55,7 +55,7 @@ ROLE_TEXT_ZH = {"style": "只作画风参考，只学线条、笔触、媒介、
                 "exemplar_character": "只作人物画法范例，只借人物或动物怎么画（比例、线条、明暗、脸部构造），不照搬主体、姿势、服装、发色、背景、道具或文字",
                 "exemplar_graphic": "只作图示画法范例，只借箭头、方框、图标、标签怎么画（笔触、填色、转角、间距），不照搬内容、版式、数字或文字",
                 "palette_swatch": "色带只指导背景、服装、点缀及整体配色关系，保留可辨识的肤色和主体固有色，不套全图色罩；它没有主体、文字和版式"}
-MAX_REFS = 3  # 单次请求最多挂 3 张参考图：风格板、按内容命中的范例、系列母版
+MAX_REFS = 3  # 只限制自动补充范例。用户参考和独立的色带均不得截断。
 EXEMPLAR_ROLE = {"character": "exemplar_character", "graphic": "exemplar_graphic"}
 
 
@@ -125,13 +125,54 @@ def _palette_colors(contract: dict, manifest: dict) -> list[dict] | None:
         cols = [{"name": c["name"], "hex": PL.adjust(c["hex"], light, sat)} for c in base]
     else:
         cols = PL.resolve(fam, light, sat, p.get("custom"))
-    return cols
+    if fam != "orig" and contract["code"] == "C90":
+        # 让色带与深底合同同向：最深色占底色宽度，浅纸色只作亮部。
+        darkest = min(cols, key=lambda c: PL.hex_to_oklch(c["hex"])[0])
+        ground = next((c for c in cols if c.get("slot") == "ground"), None)
+        if ground and ground is not darkest:
+            darkest["weight"], ground["weight"] = ground["weight"], darkest["weight"]
+            ground["slot"] = "highlight"
+        darkest["slot"] = "dark_ground"
+    return sorted(cols, key=lambda c: -c.get("weight", 1))
 
 
-def _palette_section(contract: dict, manifest: dict) -> str | None:
-    cols = _palette_colors(contract, manifest)
+SLOT_TEXT = {
+    "ground": "dominant open ground",
+    "dark_ground": "full-bleed dark background",
+    "highlight": "light lettering and highlights only",
+    "primary": "primary theme colour",
+    "secondary": "supporting secondary colour",
+    "tertiary": "small transitional area",
+    "accent": "small concentrated focal accent",
+    "support": "dark neutral for text and fine contours only",
+}
+
+
+def _chosen_palette(family: str, cols: list[dict]) -> str:
+    spec = next(p for p in D.palettes()["palettes"] if p["id"] == family)
+    cue = spec.get("material_cue", "the supplied brand colours")
+    roles = "; ".join(f"{SLOT_TEXT.get(c.get('slot'), 'brand colour')} in {c['name']} ({c['hex']})" for c in cols)
+    support = ""
+    if spec.get("group") == "日常":
+        inks = ", ".join(c["hex"] for c in cols if c["tier"] == "support")
+        support = (f"Keep the three lead colours distinct. Reserve supporting neutrals ({inks}) for text, "
+                   "contours and empty ground only. Do not use them as additional theme colours. ")
+    # 叙事方言只应剥掉外层标签，首个角色不能被当成标签删除。
+    return (f"Colour palette: Use a coherent palette anchored by {cue}. "
+            f"Follow the proportional swatch strip for approximate area balance — {roles}. {support}"
+            "Preserve recognisable natural skin tones, natural hair, readable food colours and meaning-bearing "
+            "product colours. Harmonise their lighting without a global tint. Keep the style's rendering medium, "
+            "line work, brushwork and texture unchanged.")
+
+
+def _palette_section(contract: dict, manifest: dict, cols: list[dict] | None = None) -> str | None:
+    if cols is None:
+        cols = _palette_colors(contract, manifest)
     if not cols:
         return None
+    family = (manifest.get("palette") or {}).get("family", "orig")
+    if family != "orig":
+        return _chosen_palette(family, cols)
     listing = ", ".join(f"{c['name']} {c['hex']}" for c in cols)
     return (f"Colour palette (dominant colours and accents; each name goes with its hex): {listing}. "
             "Compose a coherent whole: assign a dominant field, supporting colours and small accents with clear light-dark separation; "
@@ -354,11 +395,23 @@ def compile_manifest(manifest: dict, contract: dict | None = None, *, stage: str
             f"格式「{(fmt or {}).get('zh', manifest.get('format'))}」会被裁成居中方形。换一个不裁方形的格式，或换样式")
 
     rec = contract["recipe"]
+    recolor = (manifest.get("palette") or {}).get("family", "orig") != "orig"
+    cols = _palette_colors(contract, manifest)
+    if recolor:
+        rec = {**rec, "positive": rec.get("positive_recolor", rec["positive"]),
+               "role_styles": rec.get("role_styles_recolor", rec.get("role_styles", {}))}
+        contract = {**contract, "recipe": rec}  # 不改缓存合同和后续原色任务
     sec: list[tuple[str, str]] = []
     lock = rec["positive"].strip().removeprefix("Visual style (follow exactly):").lstrip()
     if rec.get("constraints_first") and rec.get("hard_constraints"):
         lock = "Most important: " + " ".join(rec["hard_constraints"]) + "\n" + lock
     sec.append(("lock", "Visual style (follow exactly): " + lock))
+    if recolor:
+        sec.append(("arb_early", "Colour arbitration: For hue, follow the chosen palette and the palette swatch. "
+                    "Where the style description or a style reference suggests another hue, keep that element's "
+                    "compositional role and light–dark relationship, but recolour it from the chosen palette. "
+                    "Keep natural skin, hair, food and meaning-bearing product colours. Keep the style's medium, "
+                    "line work and texture unchanged."))
     poster_sec = PO.sections(contract, manifest, fmt)
     sec.extend(x for x in poster_sec if x[0] in ("composition", "style_variant", "region_skin"))
     text_mode = (manifest.get("text") or {}).get("mode") or ((fmt or {}).get("text") or {}).get("default", "none")
@@ -407,7 +460,7 @@ def compile_manifest(manifest: dict, contract: dict | None = None, *, stage: str
     if tr:
         sec.append(("translation", "How this style draws what the picture needs (follow exactly): "
                     + " ".join(f"{k}: {v.strip()}" for k, v in tr.items() if k != "unsuitable" and isinstance(v, str) and v.strip())))
-    pal = _palette_section(contract, manifest)
+    pal = _palette_section(contract, manifest, cols) if cols else None
     if pal:
         sec.append(("palette", pal))
     if content.get("background"):
@@ -478,6 +531,12 @@ def compile_manifest(manifest: dict, contract: dict | None = None, *, stage: str
     if variant:
         sec.append(("variant", variant))
 
+    if recolor:
+        sec.append(("arb_late", "Final colour reminder: Override default pigment hues in earlier style rules and "
+                    "constraints with the chosen palette and proportional swatch strip. Preserve the exact surface "
+                    "texture, line work, brushwork, medium and light–dark structure, natural skin, hair and food "
+                    "colours and meaning-bearing product colours."))
+
     refs = manifest.get("references") or []
     for r in refs:
         if r.get("role") not in ROLE_TEXT:
@@ -499,10 +558,14 @@ def compile_manifest(manifest: dict, contract: dict | None = None, *, stage: str
         at = 1 if anchor_enabled else 0
         ref_list = ref_list[:at] + mounted + ref_list[at:]
         anchor_isolation = " ".join(x for x in [anchor_isolation, *iso] if x)
-    cols = _palette_colors(contract, manifest)
-    if cols and len(ref_list) < MAX_REFS:  # 选了色系：最后附一张无字色带，让颜色靠图而不只靠色值文字
-        ref_list = ref_list + [{"path": str(PL.swatch_png([c["hex"] for c in cols])), "role": "palette_swatch"}]
-    prompt, params = _dialect(family, sec, ref_list, contract, aspect, anchor_isolation)
+    if recolor and anchor_enabled:
+        anchor_isolation = _recolor_anchor(anchor_isolation, 1)
+    if cols:
+        if any(r["role"] == "palette_swatch" for r in ref_list):
+            raise CompileError("选色时由编译器附加色带，请移除重复的 palette_swatch")
+        strip = PL.swatch_png([c["hex"] for c in cols], weights=[c.get("weight", 1) for c in cols])
+        ref_list.append({"path": str(strip), "role": "palette_swatch"})
+    prompt, params = _dialect(family, sec, ref_list, contract, aspect, anchor_isolation, recolor=recolor)
     fmt_px = PO.custom_export_px(manifest, fmt) or tuple((fmt or {}).get("export_px") or ())
     export_px = None if stage == "center_square_master" else fmt_px or None
     return Compiled(prompt=prompt, model=model, family=family, style=f"{contract['code']}@r{contract['revision']}",
@@ -523,7 +586,7 @@ def _wanted_exemplar_kinds(manifest: dict) -> list[str]:
 
 
 def _mount_exemplars(contract: dict, manifest: dict, ref_list: list[dict]) -> tuple[list[dict], list[str]]:
-    """按合同 exemplars 挂内容范例；总数不超过 MAX_REFS，装不下的范例直接不挂（不挤掉用户或系列参考）。"""
+    """只用 MAX_REFS 内的余位挂内容范例，不挤掉用户、系列参考或独立色带。"""
     room = MAX_REFS - len(ref_list)
     out: list[dict] = []
     iso: list[str] = []
@@ -542,20 +605,47 @@ def _mount_exemplars(contract: dict, manifest: dict, ref_list: list[dict]) -> tu
     return out, iso
 
 
+def _recolor_anchor(text: str, number: int) -> str:
+    text = re.sub(r"colou?r tendency|色彩倾向", "light–dark structure", text, flags=re.I)
+    return f"{text} Ignore the hues of Image {number}; hue comes from the palette swatch.".strip()
+
+
 def _dialect(family: str, sec: list[tuple[str, str]], refs: list[dict], contract: dict,
-             aspect: str, anchor_isolation: str = "") -> tuple[str, dict]:
+             aspect: str, anchor_isolation: str = "", *, recolor: bool = False) -> tuple[str, dict]:
+    def role_text(index: int, ref: dict) -> str:
+        zh = family == "seedream"
+        role = ref["role"]
+        text = (ROLE_TEXT_ZH if zh else ROLE_TEXT)[role]
+        if recolor and role == "style":
+            if zh:
+                return (text.replace("色彩倾向", "明暗结构") +
+                        f"。忽略图{index + 1}的色相，以比例色带为准")
+            if index == 0 and anchor_isolation:
+                # 默认锚点的选色指令已在隔离句里，用户自带的画风参考需单独说明。
+                return text.replace("colour tendency", "light–dark structure")
+            return _recolor_anchor(text, index + 1).removesuffix(".")
+        if recolor and role == "palette_swatch":
+            if zh:
+                return "无字纯色比例条，宽度表示大致面积。仅指导可换色区域，保留自然肤色、发色和食物色，不提供纹理或构图"
+            return ("proportional colour swatch strip — widths show approximate area balance, broad fields "
+                    "and concentrated accents. Keep natural skin, hair and food colours. It contains no subject, "
+                    "no text, no texture and no layout")
+        return text
+
     params: dict = {}
     if family == "gpt-image":
-        head = [f"Image {i + 1}: {ROLE_TEXT[r['role']]}." for i, r in enumerate(refs)]
+        head = [f"Image {i + 1}: {role_text(i, r)}." for i, r in enumerate(refs)]
         if anchor_isolation:
             head[0] += f" Anchor isolation: {anchor_isolation}"
         body = [t for _, t in sec]
         return "\n".join(head + ([""] if head else []) + body), params
     if family in ("gemini", "seedream"):
+        if len(refs) > (10 if family == "seedream" else 6):
+            raise CompileError(f"{family} 方言无法标注全部 {len(refs)} 张参考图（含色带），请减少参考图")
         if family == "seedream":
-            head = [f"图{'一二三四五六七八九十'[i]}：{ROLE_TEXT_ZH[r['role']]}。" for i, r in enumerate(refs)]
+            head = [f"图{'一二三四五六七八九十'[i]}：{role_text(i, r)}。" for i, r in enumerate(refs)]
         else:
-            head = [f"The {['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][i]} image is a {ROLE_TEXT[r['role']]}." for i, r in enumerate(refs)]
+            head = [f"The {['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][i]} image is a {role_text(i, r)}." for i, r in enumerate(refs)]
         if anchor_isolation:
             head[0] += f" Anchor isolation: {anchor_isolation}"
         # 叙事段落：去掉标签式开头，合成连贯段落；不写排除清单
@@ -563,9 +653,9 @@ def _dialect(family: str, sec: list[tuple[str, str]], refs: list[dict], contract
         return "\n".join(head + ([""] if head else []) + [body]), params
     if family == "flux":
         # 越靠前权重越高：锁定层与主体放最前，其余按原顺序
-        first = [t for k, t in sec if k in ("lock", "subject")]
-        rest = [t for k, t in sec if k not in ("lock", "subject")]
-        head = [f"Image {i + 1}: {ROLE_TEXT[r['role']]}." for i, r in enumerate(refs)]
+        first = [t for k, t in sec if k in ("lock", "arb_early", "subject")]
+        rest = [t for k, t in sec if k not in ("lock", "arb_early", "subject")]
+        head = [f"Image {i + 1}: {role_text(i, r)}." for i, r in enumerate(refs)]
         if anchor_isolation:
             head[0] += f" Anchor isolation: {anchor_isolation}"
         return "\n".join(head + first + rest), params

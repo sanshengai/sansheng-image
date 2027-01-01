@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "sansheng-image",
-      "description": "Keep a consistent visual style across article and other static images.",
+      "description": "Keep a consistent visual style across static images and choose from 32 palettes.",
       "version": "2.13.0",
       "source": "./",
       "author": {

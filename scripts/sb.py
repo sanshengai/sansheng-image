@@ -404,6 +404,11 @@ def cmd_build(a) -> int:
     if a.check:
         reg = BD.registry(a.private)
         problems = BD.check(reg)
+        if a.gallery and not a.advanced:
+            try:
+                BD.swatch_images(BD.palette_showcase()["swatch_cards"])
+            except (OSError, ValueError) as exc:
+                problems.append(str(exc))
         on_disk = None if a.private else json.loads(BD.REGISTRY_PATH.read_text(encoding="utf-8")) if BD.REGISTRY_PATH.is_file() else {}
         if on_disk is not None and on_disk != json.loads(json.dumps(reg, ensure_ascii=False)):
             problems.append("registry.json 与风格合同 / 目录不一致：运行 sb.py build 重新生成")

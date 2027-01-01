@@ -29,6 +29,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from stylebook import build as BD  # noqa: E402
 from stylebook import taxonomy as TX  # noqa: E402
 
+pytestmark = pytest.mark.usefixtures("gallery_swatches")
+
 CATALOG = ROOT / "styles" / "catalog.json"
 BOUNDARY = "需要 playwright + Chromium：筛选行为（交叉、清除、哈希、手机排版）在这里没有被验证，只验证了构建产物"
 DATA_RE = re.compile(r'<script id="page-data" type="application/json">(.*?)</script>', re.S)
@@ -63,7 +65,7 @@ def _meta(html: Path) -> dict:
 
 
 @pytest.fixture(scope="module")
-def built(tmp_path_factory):
+def built(gallery_swatches, tmp_path_factory):
     mp = pytest.MonkeyPatch()
     mp.setenv("SANSHENG_IMAGE_PROFILE", str(tmp_path_factory.getbasetemp() / "no-profile"))
     mp.setattr(BD, "_thumb_bytes", lambda p, m=BD.THUMB, q=60: FAKE_WEBP)

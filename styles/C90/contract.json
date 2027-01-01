@@ -44,7 +44,13 @@
     "text_mode": [
       "native",
       "none"
-    ]
+    ],
+    "positive_recolor": "a premium editorial series cover for articles in a numbered series, recoloured coherently to the chosen palette while preserving crisp editorial figure-ground contrast. Fill the entire canvas edge to edge with the chosen palette's darkest anchor tone as the full-bleed dark background, with fine matte paper grain. Never use the light paper band as the background, even if it is the widest band. Keep the cover dark throughout. Two zones (where each sits is given by the layout line): a text zone kept calm and uncluttered with a thin hairline rule in the palette's soft accent tone near its lower part, and a hero zone with one clearly recognisable hero subject (several overlapping items allowed) with a large flat geometric sun disc in the palette's focal accent colour and a dark silhouette skyline or landscape behind it, flat graphic shapes with fine paper grain; cinematic, calm and premium; no neon, no glow, no gradient starfield, no frames or boxes around the headline.",
+    "role_styles_recolor": {
+      "brand": "The brand line is small in the palette's light paper tone at the top of the text zone with a thin underline beneath it.",
+      "tag": "The series tag is a small rounded chip in the palette's focal accent colour below the brand line, carrying exactly the given series name.",
+      "title": "The headline is a very large bold serif in the palette's lightest paper-white tone on one or two lines below the tag chip, with the thin hairline rule beneath it."
+    }
   },
   "palette": {
     "recolor": "free",

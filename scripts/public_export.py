@@ -6,6 +6,7 @@ publish a fresh repository made from this export, never push its source history.
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import re
@@ -20,7 +21,7 @@ PUBLIC_FILES = {
     ".github/ISSUE_TEMPLATE/bug.yml", ".github/ISSUE_TEMPLATE/recommend-style.yml",
     "ASSET_PROVENANCE.md", "BRAND.md", "CHANGELOG.md", "CONTRIBUTING.md", "LICENSE", "README.md",
     "README_EN.md", "USAGE.md", "MAINTAINERS.md", "SKILL.md", "THIRD_PARTY_NOTICES.md",
-    "assets/C01-story-sample.png", "assets/C32-infographic-sample.png",
+    "assets/C01-story-sample.webp", "assets/C32-infographic-sample.webp",
     "assets/readme/gallery-entry.webp", "assets/readme/article-story.webp",
     "assets/readme/article-explainer.webp", "assets/readme/xiaohongshu-series.webp",
     "assets/readme/ppt-pages.webp", "assets/readme/article-motion.webp",
@@ -29,7 +30,8 @@ PUBLIC_FILES = {
     "examples/content-plan-v2/article.md", "examples/content-plan-v2/plan.json",
     "examples/quickstart/manifest.json", "gallery/template.html", "gallery/picker.html", "gallery/github-meta.json",
     "gallery/motion.js", "gallery/motion.css", "gallery/motion-data.json",  # 动态展示只放源码；poster/mp4 媒体不进 Git 也不进包
-    "gallery/palette-showcase.json",  # 已审色卡与对比的公开选片合同，原始媒体仍外置
+    "gallery/fonts/OFL.txt", "scripts/build_palette_font.py",
+    "gallery/palette-showcase.json",  # 厚涂色卡登记与已审实拍选片，原始媒体仍外置
     "gallery/brand-logo.webp",  # 产品页面使用的自有静态字标，与动态演示素材分开
     "registry.json", "requirements-ppt.txt", "requirements-motion.txt", "requirements.txt",
     "scripts/sb.py", "scripts/first_run.py", "scripts/public_export.py", "scripts/samples_sync.py",
@@ -46,6 +48,9 @@ MOTION_FONT_SHA256_BY_FILE['examples/motion/paper-diorama/assets/serif.otf'] = '
 MOTION_FONT_SHA256_BY_FILE['examples/motion/message-journey/assets/serif.otf'] = '07927c8f5d8306da4970138e66826ccd74d8e02c35445f108769b759fef6ed75'
 MOTION_FONT_SHA256_BY_FILE['examples/motion/rain-bookshop/assets/serif.otf'] = '09997ceb9ad252fc16c48110171edd86aca264c9a04baeaea11c938377fbb01a'
 MOTION_FONT_SHA256_BY_FILE['examples/motion/travel-route/assets/serif.otf'] = '35885fec3976367fb7ad427868d51544561e087eaae3a7a845c65a007a1810b3'
+
+PALETTE_WOFF2_SHA = "92b2087cd3a0f081fb4b749e7e5a61e8dacff1a1b410f5e28bdfd860ef6c3cfe"
+PALETTE_OFL_SHA = "d7bdb1cee215b689e23c2f95672a6084c790542170648267a55114103d756a08"
 
 REQUIRED = {"SKILL.md", "README.md", "LICENSE", "requirements.txt",
             "styles/anchor-provenance.json", "registry.json"}
@@ -88,6 +93,17 @@ def select(entries: list[tuple[str, str]]) -> list[str]:
 
 
 def scan_text(name: str, raw: bytes) -> None:
+    if name == "gallery/fonts/OFL.txt" and hashlib.sha256(raw).hexdigest() != PALETTE_OFL_SHA:
+        raise ExportError("题签字体许可与上游不一致")
+    if name == "gallery/motion.css":
+        fonts = re.findall(rb"data:font/woff2;base64,([A-Za-z0-9+/=]+)", raw)
+        try:
+            (payload,) = fonts
+            data = base64.b64decode(payload, validate=True)
+        except ValueError as exc:
+            raise ExportError("须内嵌一个有效的题签字体") from exc
+        if hashlib.sha256(data).hexdigest() != PALETTE_WOFF2_SHA:
+            raise ExportError("题签字体指纹不一致")
     if name in MOTION_FONT_SHA256_BY_FILE:
         # Permit only the reviewed OFL subset, not arbitrary binary-looking uploads.
         if hashlib.sha256(raw).hexdigest() != MOTION_FONT_SHA256_BY_FILE[name]:

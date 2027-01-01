@@ -208,7 +208,7 @@ def collect_images(reg: dict, samples: list[Path] | None = None) -> dict[str, Pa
                 if m and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
                     t = LEGACY_Q.get(m.group(1), m.group(1))
                     found.setdefault(f"{code}-{t}", p)
-    public_examples = {"C01": "C01-story-sample.png", "C32": "C32-infographic-sample.png"}
+    public_examples = {"C01": "C01-story-sample.webp", "C32": "C32-infographic-sample.webp"}
     for code, filename in public_examples.items():
         path = CT.ROOT / "assets" / filename
         if any(s["code"] == code for s in reg["styles"]) and path.is_file():
@@ -397,24 +397,33 @@ def _pal_ids() -> set[str]:
     return {p["id"] for p in D.palettes()["palettes"] if p["id"] not in ("orig", "brand")}
 
 
+PALETTE_SHOWCASE = CT.ROOT / "gallery/palette-showcase.json"
+SWATCH_DIR_ENV = "SANSHENG_IMAGE_PALETTE_SWATCH_DIR"
+DEFAULT_SWATCH_DIR = CT.ROOT / "out" / "palette-swatches"  # 忽略的本地媒体目录，独立于 gallery/build 输出
+
+
 def palette_showcase(path: Path | None = None) -> dict:
-    """客户色卡是选片记录，不是把所有换色实验自动上墙。"""
-    path = Path(path) if path else CT.ROOT / "gallery/palette-showcase.json"
-    doc = json.loads(path.read_text(encoding="utf-8"))
-    pal_ids = _pal_ids()
-    pending = doc.get("pending_review", []) if isinstance(doc, dict) else None
-    if (not isinstance(doc, dict) or type(doc.get("schema_version")) is not int or doc["schema_version"] != 1
-            or not isinstance(doc.get("cards"), dict) or not doc["cards"]
-            or not isinstance(pending, list)
-            or any(not isinstance(p, str) for p in pending)
-            or len(set(pending)) != len(pending)
-            or not set(doc["cards"]).isdisjoint(pending)
-            or (set(doc["cards"]) | set(pending)) != pal_ids
-            or not isinstance(doc.get("comparisons"), list)
-            or not doc["comparisons"]
-            or any(not isinstance(code, str) or not re.fullmatch(r"C\d{2,3}", code) for code in doc["comparisons"])
-            or len(set(doc["comparisons"])) != len(doc["comparisons"])):
-        raise ValueError("色系选片记录缺失、不完整或重复")
+    """逐套登记展示卡。可选的实拍参考只取人工选片，不能从合同自动补图。"""
+    doc = json.loads(Path(path or PALETTE_SHOWCASE).read_text(encoding="utf-8"))
+    if (not isinstance(doc, dict) or doc.get("schema_version") != 2
+            or set(doc) - {"schema_version", "reviewed_at", "selection", "cards", "swatch_cards"}):
+        raise ValueError("色系选片记录版本或字段不合法")
+    ids = _pal_ids()
+    cards = doc.get("swatch_cards")
+    if not isinstance(cards, dict) or not cards or set(cards) != ids:
+        delta = sorted(ids.symmetric_difference(cards if isinstance(cards, dict) else {}))
+        raise ValueError(f"厚涂色卡清单为空或不完整，差异：{delta}")
+    for pid, row in cards.items():
+        if (not isinstance(row, dict) or set(row) != {"file", "sha256", "variant"}
+                or row["variant"] not in (("neon",) if pid == "neon" else ("A", "B", "C"))
+                or not isinstance(row["sha256"], str) or not re.fullmatch("[a-f0-9]{64}", row["sha256"])
+                or row["file"] != f"pal-{pid}-{row['sha256'][:8]}.webp"):
+            raise ValueError(f"厚涂色卡 {pid} 的文件名、SHA 或造型不合法")
+    if len({v["sha256"] for v in cards.values()}) != len(cards):
+        raise ValueError("不同色系不能共用同一张厚涂色卡")
+    selected = doc.setdefault("cards", {})
+    if not isinstance(selected, dict) or not set(selected) <= ids:
+        raise ValueError("实拍选片记录不合法")
     for pal, rows in doc["cards"].items():
         if not isinstance(rows, list) or not 1 <= len(rows) <= 3:
             raise ValueError(f"色系 {pal} 须有 1..3 张已审看的非人物色卡")
@@ -430,16 +439,38 @@ def palette_showcase(path: Path | None = None) -> dict:
     return doc
 
 
+def swatch_images(cards: dict, swatch_dir: Path | str | None = None) -> dict[str, bytes]:
+    """先验证全部媒体再写输出。显式给目录时不能静默转为无图模式。"""
+    from PIL import Image
+
+    configured = swatch_dir if swatch_dir is not None else os.environ.get(SWATCH_DIR_ENV)
+    if configured is None and not DEFAULT_SWATCH_DIR.exists():
+        return {}  # 离线公开包；调用者已校验完整清单
+    root = DEFAULT_SWATCH_DIR if configured is None else Path(configured).expanduser()
+    if not root.is_dir() or root.is_symlink():
+        raise ValueError(f"厚涂色卡目录无效：{root}")
+    result = {}
+    for row in cards.values():
+        path = root / row["file"]
+        if not path.is_file() or path.is_symlink():
+            raise ValueError(f"缺少厚涂色卡或文件无效：{path.name}")
+        data = path.read_bytes()
+        if hashlib.sha256(data).hexdigest() != row["sha256"]:
+            raise ValueError(f"厚涂色卡 SHA 不符：{path.name}")
+        try:
+            with Image.open(io.BytesIO(data)) as im:
+                if im.format != "WEBP" or im.n_frames != 1 or im.size != (960, 640):
+                    raise ValueError(f"厚涂色卡须为 960×640 静态 WebP：{path.name}")
+                im.load()
+        except OSError as exc:
+            raise ValueError(f"厚涂色卡无法解码：{path.name}") from exc
+        result[path.name] = data
+    return result
+
+
 def _pal_kind(stem: str) -> str | None:
     """色系真图的文件名是 pl-<色系 id>；返回色系 id，不是则 None。"""
     if stem.startswith("pl-") and stem[3:] in _pal_ids():
-        return stem[3:]
-    return None
-
-
-def _pc_kind(stem: str) -> str | None:
-    """换色对比图的文件名是 pc-<色系 id>，pc-orig 是对比用的原色示例；返回 id（含 orig），不是则 None。"""
-    if stem.startswith("pc-") and (stem[3:] == "orig" or stem[3:] in _pal_ids()):
         return stem[3:]
     return None
 
@@ -465,7 +496,7 @@ def _sample_files(code: str, cp: Path | None) -> dict[str, tuple[Path, float | N
         sp = cp.parent / sample["file"]
         stem = sp.stem
         key = _sample_kind(stem)
-        if key in SITE_KINDS or SET_RE.match(key) or POSTER_SLUG_RE.match(key) or _pal_kind(key) or _pc_kind(key):
+        if key in SITE_KINDS or SET_RE.match(key) or POSTER_SLUG_RE.match(key) or _pal_kind(key):
             if key in out:
                 raise ValueError(
                     f"duplicate sample kind {key!r} in contract {code!r}: "
@@ -545,12 +576,13 @@ def _github_stars():
 
 
 def picker(out_dir: Path | None = None, private: bool = False, brand_dir: Path | str | None = None,
-           motion_dir: Path | str | None = None) -> Path:
+           motion_dir: Path | str | None = None, swatch_dir: Path | str | None = None) -> Path:
     """写出 index.html 与 img/<码>-<样图种类>.webp。样图缩成外部小文件懒加载；输出确定（无时间戳）。
 
     brand_dir：放有 logo.webp / logo-poster.webp 的目录（缺省读环境变量 SANSHENG_IMAGE_BRAND_DIR）。
     给了就校验并复制进 img/；没给（公开无图包）只在 img-manifest.json 里登记这两个名字，不造假图、不报错。
 
+    swatch_dir：厚涂标本目录，可由 SANSHENG_IMAGE_PALETTE_SWATCH_DIR 指定，公开包仅登记文件名。
     motion_dir：放有 <id>/poster.png、<id>/share.mp4 的外置目录（缺省读环境变量 SANSHENG_IMAGE_MOTION_DIR）。
     给了就先全部校验（齐全、普通文件、SHA 与 gallery/motion-data.json 一致）再复制进 motion/；没给只在
     motion-manifest.json 里登记期望清单。motion.js / motion.css / motion-data.json 总是随页面输出。"""
@@ -569,8 +601,10 @@ def picker(out_dir: Path | None = None, private: bool = False, brand_dir: Path |
     have: dict[str, list[str]] = {}
     ratios: dict[str, float] = {}
     pal_shots: dict[str, list[dict]] = {}
-    pal_compare: dict[str, dict] = {}  # 码 -> {"ratio": 原色示例比例, "pals": [有换色图的色系]}
     palette_selection = palette_showcase()
+    cards = palette_selection["swatch_cards"]
+    swatches = swatch_images(cards, swatch_dir)
+    reviewed = {(row["code"], row["kind"]): row for rows in palette_selection["cards"].values() for row in rows}
     expected_imgs: list[str] = []  # 页面会引用的全部缩略图文件名（含公开包里没有文件的样图）
     hero_imgs: dict[tuple[str, str], Path | None] = {}
     ratios_by_kind: dict[tuple[str, str], float] = {}
@@ -587,6 +621,8 @@ def picker(out_dir: Path | None = None, private: bool = False, brand_dir: Path |
         if anchor and anchor.get("enabled", True) and (cp.parent / anchor["file"]).is_file() and code not in self_anchors:
             files["anchor"] = cp.parent / anchor["file"]  # 开源原作样图；自制参考板已作为「风格参考板」展示
         for kind, entry in files.items():
+            if _pal_kind(kind) and (code, kind) not in reviewed:
+                continue
             src, registered = entry if isinstance(entry, tuple) else (entry, None)
             base_kind = kind.split("-")[0]
             if (code, kind) in HOME_CAROUSEL:  # 展台单独出一档清晰图；公开包没有样图时只登记名字
@@ -607,20 +643,10 @@ def picker(out_dir: Path | None = None, private: bool = False, brand_dir: Path |
             if _pal_kind(kind):  # 色系真图：只出现在「色系」页，不进画风详情的样图列表
                 topic = next((x.get("topic", "") for x in contract.get("samples", []) if _sample_kind(Path(x["file"]).stem) == kind), "")
                 subject = PAL_SHOT_KEY.get(topic.split("·")[-1], "")
-                reviewed = next((row for row in palette_selection["cards"].get(_pal_kind(kind), [])
-                                 if row["code"] == code and row["kind"] == kind), None)
-                if reviewed is not None:
-                    if subject != reviewed["subject"] or (src.is_file() and hashlib.sha256(src.read_bytes()).hexdigest() != reviewed["sha256"]):
-                        raise ValueError(f"色系 {code}/{kind} 与已审选片不符，须重新审看登记")
-                    pal_shots.setdefault(_pal_kind(kind), []).append({"code": code, "kind": kind, "k": subject, "ratio": ratio})
-                continue
-            if _pc_kind(kind):  # 换色对比图：只给详情里的对比卡用，不进样图缩略图列表
-                if code in palette_selection["comparisons"]:
-                    pc = pal_compare.setdefault(code, {"ratio": None, "pals": []})
-                    if _pc_kind(kind) == "orig":
-                        pc["ratio"] = ratio
-                    else:
-                        pc["pals"].append(_pc_kind(kind))
+                row = reviewed[code, kind]
+                if subject != row["subject"] or (src.is_file() and hashlib.sha256(src.read_bytes()).hexdigest() != row["sha256"]):
+                    raise ValueError(f"色系 {code}/{kind} 与已审选片不符，须重新审看登记")
+                pal_shots.setdefault(_pal_kind(kind), []).append({"code": code, "kind": kind, "k": subject, "ratio": ratio})
                 continue
             have.setdefault(code, []).append(kind)
             sample = next((x for x in contract.get("samples", []) if _sample_kind(Path(x["file"]).stem) == kind), None)
@@ -661,7 +687,10 @@ def picker(out_dir: Path | None = None, private: bool = False, brand_dir: Path |
                        "representative": rep, "image": f"{rep}-{rep_kind}.webp" if rep else ""})  # 场景墙配图：来自 have，因此必在 manifest 里
     MG.check_scenes(motion_plan.doc, scenes)  # 动态示范挂到场景上的，画风必须在该场景的静态画风池里；不满足就整体失败，不写任何输出
     pals = [{"id": p["id"], "name": p["name"], "en": p.get("en", ""), "group": p.get("group", ""), "story": p.get("story", ""),
-             "colors": p.get("colors", [])} for p in reg["palettes"]["palettes"]]
+             "swatch": cards.get(p["id"], {}).get("file", ""),
+             "paper": cards.get(p["id"], {}).get("variant", ""),
+             "colors": [{"hex": c["hex"]} for c in p.get("colors", [])]}
+            for p in reg["palettes"]["palettes"]]
     names = {x["id"]: x["name"] for x in cands}
     carousel, hero_names = [], []  # 展台图在样图计数之后再登记，不算进「张样图」
     for code, kind in HOME_CAROUSEL:
@@ -672,6 +701,7 @@ def picker(out_dir: Path | None = None, private: bool = False, brand_dir: Path |
                              "image": name, "ratio": ratios_by_kind.get((code, kind), ratios.get(kind.split("-")[0], 1))})
     metrics = {"styles": len(cands), "scenes": len(scenes), "palettes": sum(1 for p in pals if p["colors"]),
                "samples": sum(not name.endswith("-anchor.webp") for name in expected_imgs)}  # 实测样图不含公版原作参考图；品牌图尚未加入
+    expected_imgs.extend(card["file"] for card in cards.values())
     expected_imgs.extend(hero_names)
     expected_imgs.extend(BRAND_IMAGES)  # 品牌图也是页面引用的图：官网投影检查据 manifest 核对图片目录
     expected_imgs.append(BRAND_LOGO_NAME)
@@ -681,7 +711,7 @@ def picker(out_dir: Path | None = None, private: bool = False, brand_dir: Path |
             "formats": {f: {"label": D.formats()[f].get("label") or D.formats()[f]["zh"], "ratio": D.formats()[f].get("ratio", "")} for f in used_formats},
             **_poster_meta(cands, poster_ids), "pals": pals, "kinds": SITE_KINDS, "labels": KIND_LABELS, "ratios": ratios, "first": "wxcover", "githubStars": _github_stars(),  # 快照随公开包分发，确保官网重建一致
             "palShots": {k: sorted(v, key=lambda x: ("poi".find(x["k"]), x["code"])) for k, v in sorted(pal_shots.items())},
-            "palCompare": {k: {"ratio": v["ratio"], "pals": sorted(v["pals"])} for k, v in sorted(pal_compare.items()) if v["ratio"] and v["pals"]},
+            "adjust": reg["palettes"]["adjust"],
             "metrics": metrics, "carousel": carousel, "prov": prov,
             "motionPreview": motion_plan.doc,  # 清单确定性内嵌；媒体单独验 SHA，支持用户直接打开附媒体的 HTML
             "heroMotion": [{"id": m["id"], "ratio": round(m["width"] / m["height"], 3)}  # 首屏近景浮图直接播放的动态版
@@ -698,7 +728,7 @@ def picker(out_dir: Path | None = None, private: bool = False, brand_dir: Path |
         old.unlink()
     for name, src in thumb_jobs:
         (img_dir / name).write_bytes(_thumb_bytes(src))
-    for name, raw in brand_bytes.items():
+    for name, raw in {**brand_bytes, **swatches}.items():
         (img_dir / name).write_bytes(raw)
     (img_dir / BRAND_LOGO_NAME).write_bytes(brand_logo)
     for (code, kind), src in hero_imgs.items():

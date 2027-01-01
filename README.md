@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://sanshengai.top/tools/image/">
-    <img src="./assets/readme/gallery-entry.webp" width="100%" alt="打开叁笙生图视觉看板：浏览彩铅、丝网印、水墨、木版画等 86 种画风与 22 套色系">
+    <img src="./assets/readme/gallery-entry.webp" width="100%" alt="打开叁笙生图视觉看板：浏览彩铅、丝网印、水墨、木版画等 86 种画风与 32 套色系">
   </a>
 </p>
 
@@ -16,7 +16,7 @@
 
 <p align="center"><a href="#三步开始">安装与试用</a> · <a href="#看实际效果">静态样图</a> · <a href="#让文章里的一段话动起来">动态演示</a> · <a href="./CHANGELOG.md">更新日志</a></p>
 
-> 公开 beta：86 种画风可浏览，22 套命名色系可选；其中 C91–C98 共 8 款已正式准入。可浏览、可编译与通过实际用途验收是不同状态，详见 [能力边界](#当前能力与边界)。
+> 公开 beta：86 种画风可浏览，32 套命名色系可选；其中 C91–C98 共 8 款已正式准入。可浏览、可编译与通过实际用途验收是不同状态，详见 [能力边界](#当前能力与边界)。
 
 <!-- PROMO_VIDEO:START -->
 <!-- 宣传视频固定插入位：成片完成后，在这对标记之间加入标题、真实封面与播放链接；上线前保持隐藏。 -->
@@ -31,6 +31,8 @@
 
 ## 看实际效果
 
+[进入色系馆](https://sanshengai.top/tools/image/#tab=palettes) 看七组 32 套配色。点厚涂卡可放大，点色点可复制 HEX。题签使用内嵌的[开源毛笔字子集](./ASSET_PROVENANCE.md#palette-postcard-lettering)，离线也可读。在画风库里，样图保留原色，选色在出图时生效。
+
 ### 文章插图与知识解释
 
 人物叙事可以用一幅场景承接情绪；解释方法则用步骤、对比和关系。表达结构由内容决定。
@@ -39,6 +41,8 @@
   <a href="https://sanshengai.top/tools/image/#u=wxillus&s=C01"><img src="./assets/readme/article-story.webp" width="49%" alt="C01 暖光手绘动画：祖孙一起包饺子的文章叙事插图"></a>
   <a href="https://sanshengai.top/tools/image/#u=info&s=C32"><img src="./assets/readme/article-explainer.webp" width="49%" alt="C32 旧纸技术简报：番茄工作法的步骤与关系信息图"></a>
 </p>
+
+[看原尺寸叙事插图](./assets/C01-story-sample.webp) · [看原尺寸信息图](./assets/C32-infographic-sample.webp)
 
 <sub>左：C01 暖光手绘动画；右：C32 旧纸技术简报。均为实际生成的单张样图。</sub>
 

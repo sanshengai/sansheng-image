@@ -12,11 +12,27 @@ Image provenance does not replace content and visual review before reuse.
 
 The three `examples/motion/` research candidates retain AI-generated experiment images, verbatim animation HTML returned by `claude-opus-5-5`, director notes and rendered key states. `examples/motion/manifest.json` binds the actual files and common output specification. Full original image-generation receipts are not included in this bundle; the examples do not certify user adoption, platform playback or a general quality improvement. The separately licensed font retains its OFL notice. No upstream lemo-wake source code is bundled.
 
-The original README preview files remain unedited copies of project same-topic outputs: `assets/C01-story-sample.png` is C01-q1 (SHA-256 `acc2a9767da459bd743a59bb49833f043755b7eecf810e540a6792bf7b11aee9`), and `assets/C32-infographic-sample.png` is C32-q3 (SHA-256 `f41571c36d6a6a222c63464ea2ea6c3cff0b86e42f8635a7c7db4c43c1b1277b`). They show particular successful test images, not a guarantee for a different topic or a full series.
+## Colour sources and palette cards
+
+The five Daily palettes use lead colours estimated by sampling the pigment bands in 教作图的大雨’s WeChat article 《色彩会说话：6组日常能用的情绪配色》. That article does not specify HEX values. The project chose the supporting ink and paper colours. The five new Oriental palettes use the printed HEX values in the same author's 《宋式配色为什么这么舒服？看懂这九组，你就知道怎么用了》. They are modern interpretations of Song aesthetics. The short stories, material descriptions, slot assignments and area weights were written for this project.
+
+All 32 finished impasto cards are original project-made display assets, created through the Codex subscription image tool (receipt identifier `codex-builtin`). Four original studies served as composition references within the series. Each approved card was encoded as a 960 × 640 WebP. The palette names and seals are separate live lettering. Display paper and pigment can vary from the specified HEX values, which remain authoritative in `palettes/palettes.json`. The source articles’ illustrations and text are not redistributed. `gallery/palette-showcase.json` records approved files, hashes and variants separately from the 36 previously reviewed style examples. External card files are excluded from the install package. The generator receives a separate, programmatically drawn strip of plain colours.
+
+## Palette postcard lettering
+
+The titles and seal use a project-specific WOFF2 subset of [Ma Shan Zheng from Google Fonts](https://github.com/google/fonts/tree/main/ofl/mashanzheng), copyright 2018 The Ma Shan Zheng Project Authors. The subset is renamed **Palette Brush** and distributed under the [SIL Open Font License 1.1](https://github.com/google/fonts/blob/main/ofl/mashanzheng/OFL.txt). The full [license](gallery/fonts/OFL.txt) is also in the font's name table. No system fonts are distributed.
+
+`gallery/motion.css` embeds the 52,244-byte subset for offline use. The 32 title names and seven group labels require 110 distinct Chinese characters. The seal adds 宋. Titles, rules and seals sit on the paper margin as live elements. The external WebP images stay unlettered.
+
+For maintenance, install `fonttools[woff]` and run `python3 scripts/build_palette_font.py` to verify the character map, outlines and license. To recreate the subset with fonttools 4.69.1 and Brotli 1.2.1, pass `--source MaShanZheng-Regular.ttf` using the [upstream file](https://github.com/google/fonts/blob/main/ofl/mashanzheng/MaShanZheng-Regular.ttf). The script verifies the source SHA-256 (`6d2546bb189c732a8ca29af9e22457b152387d158aa459e4ac2ce1e51788b7fb`). The subset SHA-256 is `92b2087cd3a0f081fb4b749e7e5a61e8dacff1a1b410f5e28bdfd860ef6c3cfe`.
+
+## Full-size README images
+
+`assets/C01-story-sample.webp` and `assets/C32-infographic-sample.webp` are quality-88 WebP encodes of C01-q1 and C32-q3 at their original 1254 × 1254 resolution. The source PNG hashes are `acc2a9767da459bd743a59bb49833f043755b7eecf810e540a6792bf7b11aee9` and `f41571c36d6a6a222c63464ea2ea6c3cff0b86e42f8635a7c7db4c43c1b1277b`, respectively. The encoding is lossy. Content and lettering were not retouched.
 
 ## Selected README display media
 
-`assets/readme/provenance.json` records the source and output SHA-256, dimensions, byte sizes and display processing for six selected media files. These are a small display exception to the complete website sample library being excluded from the repository and install package. Compositions use the actual output images intact; they only arrange, resize and encode them, without retouching or altering their lettering. Source file records for website-only samples describe their origin, not a promise that the entire sample library is bundled.
+`assets/readme/provenance.json` records the source and output SHA-256, dimensions, byte sizes and display processing for the two full-size images and six selected display files. These are a small display exception to the complete website sample library being excluded from the repository and install package. Compositions use the actual output images intact; they only arrange, resize and encode them, without retouching or altering their lettering. Source file records for website-only samples describe their origin, not a promise that the entire sample library is bundled.
 
 | Display file | Actual project outputs shown | Scope |
 |---|---|---|

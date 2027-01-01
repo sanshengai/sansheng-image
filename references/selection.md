@@ -42,7 +42,13 @@ python3 scripts/sb.py selection normalize --code 'sb2:info/C42-hex.1F6F8B.F4F1E8
 
 `source` 允许 `explicit / project / preference / observed / author / factory`。优先级是本次指定、项目锁定、明确场景或通用偏好、观察倾向、作者档案、出厂默认；来源只用于解释，不能越过合同、原文事实或用户锁定。项目 ID、场景和单图 ID 必须按实际任务匹配。风格修订、色系、品牌 HEX、锁色规则、未知字段和未知版本都在入口校验，冲突明确拒绝。`expression.density` 可取 `auto / sparse / balanced / dense`；固定密度必须与计划中的要点数吻合，否则 `selection apply` 拒绝，不能靠删原文要点硬凑。
 
-本地选择器由 `sb.py build --gallery` 生成，公开合同数量以当前目录数据为准；2026-10-16 实际官网显示 81 种。私有画廊需 `--private` 和本地 profile。默认画廊供人按用途挑选画风、色系并复制指令；旧的 JSON 往返界面通过 `--advanced` 生成。收到规范化 JSON 或选择码后用 `selection normalize` 校验；导入不支持的版本、过时修订、锁色冲突、缺少 HEX 的品牌色会给出诊断。网页只做选项和参考图，不读原文、不自行编译最终提示词。不要把页面可选、样图或色块当成当前任务的成图验收证据。
+`sb.py build --gallery` 构建画风库、色系馆（`#tab=palettes`）和动态版，切换视图保留选择。色系馆按日常、东方、温柔力量、自然、甜美、都市、怀旧分组。32 套命名色系之外，`orig` 沿用画风原色，`brand` 接收 1–5 个 HEX。用户选色后画风样图保留原色，厚涂卡固定展示基础色，微调后的 HEX 看详情色点。
+
+`free` 可以换色，例如 `sb2:xhs/C31-inkpaper.L1S-1`。8 款 `locked` 和 5 款 `lightness_only`（C32、C56、C85、C92、C93）在看板始终复制原色码。遇到后者，直接用文字告诉 AI 想亮些或暗些。部分合同没有登记原色 HEX，不能直接计算明暗档位。手写的非法换色码会被拒绝。
+
+构建完整看板前设置 `SANSHENG_IMAGE_PALETTE_SWATCH_DIR` 指向厚涂 WebP 目录，默认目录为 `out/palette-swatches`。显式目录必须存在且色卡全部通过文件名、指纹和格式检查。公开包没有该目录时可离线重建相同 HTML 和图片清单，清单仍须逐套登记，外置图片需另行提供。`sb.py build --gallery --check` 可检查登记与色卡文件。
+
+私有画廊需 `--private` 和本地 profile。默认画廊供人按用途挑选画风、色系并复制指令；旧的 JSON 往返界面通过 `--advanced` 生成。收到规范化 JSON 或选择码后用 `selection normalize` 校验；导入不支持的版本、过时修订、锁色冲突、缺少 HEX 的品牌色会给出诊断。网页只做选项和参考图，不读原文、不自行编译最终提示词。不要把页面可选、样图或色块当成当前任务的成图验收证据。
 
 自动推荐用 `selection recommend --scene wxillus --shapes story,parts`，返回场景候选及每张信息形状的表达范围。目录没有声明某一用途时显示 `unverified`，不臆断“不能用”；旧正式准入与用途实测仍分开。用户锁定画风后，内容需要网格时允许在该画风内换构图，不暗换画风。密集文字与不擅长原生写字的画风，可建议少字或事后排字；最终以计划、编译和成图验收为准。
 

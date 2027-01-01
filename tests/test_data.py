@@ -9,7 +9,7 @@ from stylebook import data as D  # noqa: E402
 
 def test_counts():
     assert len(D.structures()) == 24
-    assert len(D.palettes()["palettes"]) == 24
+    assert len(D.palettes()["palettes"]) == 34
     assert len(D.scenes()) == 13  # 动图已下架（旧版 motion 命令保留）；2.6 新增海报
     assert "motion" not in D.scenes()
     fams = {f["family"] for f in D.formats().values()}
@@ -135,3 +135,30 @@ def test_gentle_strength_palettes_registered():
         assert len(p["colors"]) == 5
         assert core_hexes <= {c["hex"] for c in p["colors"]}, pid
         assert SC.validate(SC.parse(f"sb2:xhs/C31-{pid}")) == []
+
+
+def test_palette_roles_and_ground_weights():
+    import math
+    import re
+    named = [p for p in D.palettes()["palettes"] if p["id"] not in {"orig", "brand"}]
+    assert len({p["id"] for p in named}) == 32
+    assert {p["group"] for p in named} == {"东方", "日常", "都市", "怀旧", "自然", "温柔力量", "甜美"}
+    for pal in named:
+        assert re.fullmatch("[a-z]+", pal["id"]) and pal["material_cue"] and pal["story"]
+        colors = pal["colors"]
+        assert len(colors) == (4 if pal["id"] == "inkpaper" else 5)
+        assert all(c["slot"] and c["weight"] > 0 for c in colors)
+        assert math.isclose(sum(c["weight"] for c in colors), 1)
+        if pal["group"] == "日常":
+            assert [c["tier"] for c in colors] == ["lead"] * 3 + ["support"] * (len(colors) - 3)
+
+def test_prior_palette_codes_and_ordered_hex_values_unchanged():
+    import hashlib
+    new = {"inkpaper", "apricotclay", "skycove", "vermilion", "springbud",
+           "zhuying", "mohong", "bianshui", "yanzhi", "wulanyin"}
+    before = [[p["id"], *(c["hex"] for c in p["colors"])]
+              for p in D.palettes()["palettes"] if p["colors"] and p["id"] not in new]
+    assert len(before) == 22
+    assert hashlib.sha256(json.dumps(sorted(before)).encode()).hexdigest() == (
+        "ab91cec5ed5b5021ba17683eb8d5155268bc645e69abb3aa9dc49201b045b204"
+    )

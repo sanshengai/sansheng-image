@@ -614,7 +614,7 @@ def test_real_c77_requires_ghost_and_prints_it_in_exact_text():
 
 @pytest.mark.parametrize("style,missing,items", [
     ("C90", "brand", [{"role": "title", "text": "第三期"}, {"role": "tag", "text": "系列"}]),
-    ("C90", "tag", [{"role": "title", "text": "第三期"}, {"role": "brand", "text": "叁笙"}]),
+    ("C90", "tag", [{"role": "title", "text": "第三期"}, {"role": "brand", "text": "云舟"}]),
     ("C83", "title", [{"role": "label", "text": "慢"}]),
 ])
 def test_real_contract_missing_role_is_rejected(style, missing, items):
@@ -729,3 +729,84 @@ def test_bad_manifest_layout_is_rejected(layout):
 def test_layout_override_needs_a_contract_that_declares_zones():
     with pytest.raises(CP.CompileError, match="没有声明文字区"):
         CP.compile_manifest({**_real("C95", "article-illustration"), "layout": {"text_zone": "top", "hero_zone": "bottom"}})
+
+@pytest.mark.parametrize("model", ["gpt-image-2", "gemini-3-pro-image", "seedream"])
+def test_palette_is_an_independent_fourth_reference(model, tmp_path, monkeypatch):
+    monkeypatch.setenv("SANSHENG_IMAGE_CACHE", str(tmp_path))
+    contract = dict(FREE, anchor={"file": "sample.png", "isolation": "Keep colour tendency and 色彩倾向."})
+    users = [{"path": "person.png", "role": "identity"}, {"path": "product.png", "role": "product"}]
+    manifest = dict(M, model=model, palette={"family": "inkpaper"}, references=users)
+    result = CP.compile_manifest(manifest, contract)
+    assert [r["role"] for r in result.references] == ["style", "identity", "product", "palette_swatch"]
+    assert result.references[1:3] == users
+    assert Path(result.references[-1]["path"]).is_file()
+    assert "colour tendency" not in result.prompt and "色彩倾向" not in result.prompt
+    assert "Ignore the hues of Image 1; hue comes from the palette swatch." in result.prompt
+    assert "Use a coherent palette anchored by" in result.prompt
+    assert "dominant open ground" in result.prompt and "#F5E9DF" in result.prompt
+    assert "Keep the three lead colours distinct" in result.prompt
+    assert result.prompt.index("For hue, follow") < result.prompt.index("dominant open ground") < result.prompt.index("Override default pigment hues")
+    if model == "gemini-3-pro-image":
+        with pytest.raises(CP.CompileError, match="含色带"):
+            CP.compile_manifest(dict(manifest, references=users * 3), contract)
+
+
+def test_weighted_swatch_cache_and_pixels(monkeypatch, tmp_path):
+    from PIL import Image
+    monkeypatch.setenv("SANSHENG_IMAGE_CACHE", str(tmp_path))
+    colors = ["#FFFFFF", "#224466", "#000000"]
+    def render(weights, size=(100, 10)):
+        return PL.swatch_png(colors, weights=weights, size=size)
+    weights = [.6, .3, .1]
+    a = render(weights)
+    assert render(weights) == a
+    with Image.open(a) as im:
+        assert sorted(n for n, _ in im.getcolors()) == [100, 300, 600]
+        assert im.getpixel((59, 0)) == (255, 255, 255) and im.getpixel((90, 0)) == (0, 0, 0)
+    b, c = render([.2, .5, .3]), render(weights, (101, 10))
+    monkeypatch.setattr(PL, "SWATCH_VERSION", "future")
+    assert len({a, b, c, render(weights)}) == 4
+    for bad in [[], [1], [1, 0, 1], [1, float("nan"), 1]]:
+        with pytest.raises(ValueError):
+            render(bad)
+    with pytest.raises(ValueError):
+        PL.swatch_png([])
+
+
+def _palette_probe(code, model="gpt-image-2", family="orig"):
+    text = {"mode": "none"}
+    if code == "C90":
+        text = {"mode": "native", "items": [{"role": k, "text": k} for k in ("brand", "tag", "title")]}
+    return {"style": code, "model": model, "content": {"subject": "茶杯"}, "palette": {"family": family}, "text": text}
+
+
+def test_original_prompts_byte_for_byte_against_213():
+    import json
+    import hashlib
+    # Frozen before changing the compiler. A contract revision must review this baseline deliberately.
+    models = ["gpt-image-2", "gemini-3-pro-image", "seedream", "flux", "midjourney"]
+    rows = json.loads((ROOT / "registry.json").read_text(encoding="utf-8"))["styles"]
+    prompts = [CP.compile_manifest(_palette_probe(row["code"], model)).prompt for row in rows for model in models]
+    assert len(prompts) == 430
+    assert hashlib.sha256(json.dumps(prompts, ensure_ascii=False).encode()).hexdigest() == (
+        "071de378ef6151b6f1818c2a8e0575677e0f775d3b5b66a4020ad6236a647e41"
+    )
+
+
+def test_dark_cover_uses_darkest_anchor_and_limited_styles_refuse_brand():
+    from stylebook import contract as CT
+    from stylebook import data as D
+    for pal in D.palettes()["palettes"]:
+        if pal["id"] in {"orig", "brand"}:
+            continue
+        manifest = _palette_probe("C90", family=pal["id"])
+        result = CP.compile_manifest(manifest)
+        cols = CP._palette_colors(CT.load("C90"), manifest)
+        assert cols[0]["slot"] == "dark_ground"
+        assert cols[0]["hex"] == min(pal["colors"], key=lambda c: PL.hex_to_oklch(c["hex"])[0])["hex"]
+        assert "full-bleed dark background" in result.prompt and "Never use the light paper band" in result.prompt
+    for code in ("C92", "C93"):
+        assert CT.load(code)["palette"]["recolor"] == "lightness_only"
+        for palette in [{"family": "brand", "custom": ["F0C0AA"]}, {"family": "inkpaper"}]:
+            with pytest.raises(CP.CompileError, match="只允许调深浅"):
+                CP.compile_manifest(dict(_palette_probe(code), palette=palette))

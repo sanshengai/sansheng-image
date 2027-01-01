@@ -35,6 +35,14 @@
 | `cardamom` | 豆蔻奶油 | `#A9C6BC` · `#C98F84` · `#7C5E4E` · `#F0E4D6` · `#F7F1E8` | 东方节气、生活、亲子插图（如 `sb2:wxillus/C35-cardamom`） |
 | `wheatfrost` | 麦穗雾凇 | `#D8B76A` · `#879989` · `#595650` · `#E6D9BE` · `#F4F0E8` | 商业周期、年报、纪念信息图（如 `sb2:info/C42-wheatfrost`） |
 
+### 日常组与宋式配色
+
+日常组保留三种主题色。深蓝纸白 `inkpaper` 用纸白兼作底色，另加深墨，共四色。杏粉陶土 `apricotclay`、天蓝海盐 `skycove`、朱红杏橙 `vermilion`、嫩芽初春 `springbud` 另有深墨与浅纸两种支撑色。把它们留给文字、轮廓和空白，避免支撑色抢走主题。
+
+东方组新增竹影槐黄 `zhuying`、墨红映砂 `mohong`、汴水暮色 `bianshui`、胭脂暖灰 `yanzhi`、雾蓝银灰 `wulanyin`。可借 `material_cue` 想象颜料与纸面。`mood_cue` 仅供构思，须服从画风、用途和用户构图。
+
+各套的 `slot` 表示色彩用途，`weight` 是参考面积。使用比例色带时遵循各自的宽窄关系，不给每个物件平均铺色。深色封面 C90 把最大底色位置留给明度最低的锚色。
+
 ## 3. 概念词条卡 / 知识图卡高扫描范式
 
 制作概念拆解、术语词条或对比类知识图卡时，可结合 [figure-types.md](figure-types.md) 使用以下高可读范式：

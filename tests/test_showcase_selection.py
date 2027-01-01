@@ -12,6 +12,8 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from stylebook import build as BD, motion_gallery as MG
 
+pytestmark = pytest.mark.usefixtures("gallery_swatches")
+
 
 def picture(size):
     buf = io.BytesIO()
@@ -89,18 +91,20 @@ def test_three_otherwise_valid_works_reject_the_cardinality_rule(tmp_path):
 
 
 @pytest.mark.parametrize('mutate', [
-    lambda d: d.update(cards={}),
+    lambda d: d.update(cards=[]),
     lambda d: d.update(schema_version=True),
     lambda d: d['cards']['qinglv'].clear(),
     lambda d: d['cards']['qinglv'][0].update(subject='p'),
     lambda d: d['cards']['qinglv'][0].update(sha256='unknown'),
     lambda d: d.update(comparisons=[]),
     lambda d: d.update(comparisons=[{}]),
-    lambda d: d['pending_review'].pop(),
-    lambda d: d['pending_review'].append('qinglv'),
-    lambda d: d['pending_review'].append('nosuchpal'),
-    lambda d: d['pending_review'].append(d['pending_review'][0]),
-    lambda d: d.update(pending_review='roserock'),
+    lambda d: d.update(pending_review=[]),
+    lambda d: d.update(swatch_cards={}),
+    lambda d: d['swatch_cards'].pop('inkpaper'),
+    lambda d: d['swatch_cards']['inkpaper'].update(file='pal-inkpaper-deadbeef.webp'),
+    lambda d: d['swatch_cards']['inkpaper'].update(variant='unknown'),
+    lambda d: d['swatch_cards']['neon'].update(variant='A'),
+    lambda d: d['swatch_cards']['inkpaper'].update(variant='neon'),
 ])
 def test_palette_selection_is_explicit_and_nonportrait(tmp_path, mutate):
     doc = copy.deepcopy(BD.palette_showcase())
@@ -111,11 +115,42 @@ def test_palette_selection_is_explicit_and_nonportrait(tmp_path, mutate):
         BD.palette_showcase(source)
 
 
-def test_palette_pending_review_accepts_disjoint_new_palettes_only():
+def test_reviewed_photos_optional_and_swatches_complete(tmp_path):
     doc = BD.palette_showcase()
-    assert set(doc['pending_review']) == {'cardamom', 'roserock', 'sagesand', 'wheatfrost'}
-    assert set(doc['cards']).isdisjoint(doc['pending_review'])
-    assert (set(doc['cards']) | set(doc['pending_review'])) == BD._pal_ids()
+    assert 'pending_review' not in doc and 'comparisons' not in doc
+    assert sum(map(len, doc.pop('cards').values())) == 36
+    source = tmp_path / 'without-photos.json'
+    source.write_text(json.dumps(doc))
+    assert BD.palette_showcase(source)['cards'] == {}
+    assert set(doc['swatch_cards']) == BD._pal_ids()
+
+
+@pytest.mark.parametrize('fault', ['empty', 'incomplete', 'missing', 'bad-sha', 'missing-directory'])
+def test_swatch_build_fails_before_writes(tmp_path, gallery_swatches, monkeypatch, fault):
+    import shutil
+    source = tmp_path / 'showcase.json'
+    doc = BD.palette_showcase()
+    media = tmp_path / 'media'
+    if fault in ('missing', 'bad-sha'):
+        if not gallery_swatches:
+            pytest.skip("本机没有外置色卡，无法验证真实 WebP 的缺失或篡改")
+        shutil.copytree(gallery_swatches, media)
+    target = media / doc['swatch_cards']['inkpaper']['file']
+    if fault == 'empty':
+        doc['swatch_cards'] = {}
+    elif fault == 'incomplete':
+        del doc['swatch_cards']['inkpaper']
+    elif fault == 'missing':
+        target.unlink()
+    elif fault == 'bad-sha':
+        target.write_bytes(b'wrong card')
+    source.write_text(json.dumps(doc))
+    monkeypatch.setattr(BD, 'PALETTE_SHOWCASE', source)
+    monkeypatch.setenv(BD.SWATCH_DIR_ENV, str(media))
+    out = tmp_path / 'out'
+    with pytest.raises(ValueError, match='厚涂色卡'):
+        BD.picker(out)
+    assert not out.exists()
 
 
 def test_changed_reviewed_image_fails_real_picker_before_writes(tmp_path, monkeypatch):

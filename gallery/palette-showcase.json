@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "reviewed_at": "2026-10-20",
   "selection": "整幅画面的主辅色、明暗、材质和语义协调；不用人物做色卡，不展示题材不明的自动追加实验。",
   "cards": {
@@ -256,23 +256,166 @@
       }
     ]
   },
-  "comparisons": [
-    "C74",
-    "C75",
-    "C79",
-    "C80",
-    "C81",
-    "C82",
-    "C83",
-    "C87",
-    "C88",
-    "C89",
-    "C90"
-  ],
-  "pending_review": [
-    "cardamom",
-    "roserock",
-    "sagesand",
-    "wheatfrost"
-  ]
+  "swatch_cards": {
+    "amber": {
+      "file": "pal-amber-9ade9823.webp",
+      "sha256": "9ade982349628cddd20681d0de7b65d3545d0a84c5ec46f6fdbdf6e74e576017",
+      "variant": "B"
+    },
+    "apricotclay": {
+      "file": "pal-apricotclay-c2fd97ac.webp",
+      "sha256": "c2fd97acc3da79a8757a057d7665917d8f15ef3afc90a56c5453b113d4207da2",
+      "variant": "B"
+    },
+    "bianshui": {
+      "file": "pal-bianshui-59216e52.webp",
+      "sha256": "59216e52d1e0c9c094c9bdc2ca819885ffbf6e8da33ed0fcb084ed3355f3e8e0",
+      "variant": "A"
+    },
+    "cardamom": {
+      "file": "pal-cardamom-cc8d7cd7.webp",
+      "sha256": "cc8d7cd7317ca47d49402426ee82db62329d2932fd772f861c031239b3c7cc44",
+      "variant": "B"
+    },
+    "creamcoffee": {
+      "file": "pal-creamcoffee-61e5c124.webp",
+      "sha256": "61e5c1249281c2f05d0690d185c686d7999ff420193744865653e01a2169a792",
+      "variant": "B"
+    },
+    "earth": {
+      "file": "pal-earth-1cac08f0.webp",
+      "sha256": "1cac08f007d8293d8d6c27a6263be77506eebb2dbf9880ffc3cf5cb4ecfe80b5",
+      "variant": "C"
+    },
+    "film": {
+      "file": "pal-film-aebebbb6.webp",
+      "sha256": "aebebbb66e146fd88525379ee4787ba36e0adc9504c190a2b12fea12ded4e273",
+      "variant": "C"
+    },
+    "forest": {
+      "file": "pal-forest-03f43cbc.webp",
+      "sha256": "03f43cbcbf12d8326000aabafce07e2a53ac2710f8a2dcb69a32b69cfd401911",
+      "variant": "A"
+    },
+    "indigo": {
+      "file": "pal-indigo-fab3ef76.webp",
+      "sha256": "fab3ef767569ca705a2d2db059732b534d9c76ba2a900b3f16b6cd1953378351",
+      "variant": "B"
+    },
+    "inkpaper": {
+      "file": "pal-inkpaper-43130990.webp",
+      "sha256": "43130990dfbc62daa86c37f42593c814ccce2ddb60c8e659106fd4154e0844ef",
+      "variant": "A"
+    },
+    "lilac": {
+      "file": "pal-lilac-8a5ea7f6.webp",
+      "sha256": "8a5ea7f62d9590d55edb1b5730a8d983cc544c4f28ccdac487c618aba174fb93",
+      "variant": "B"
+    },
+    "macaron": {
+      "file": "pal-macaron-8a5f1d84.webp",
+      "sha256": "8a5f1d8486f6df77e61b2fcda7b22ecf60773dc517302ec572a4beecdf1fbcc4",
+      "variant": "A"
+    },
+    "mintsoda": {
+      "file": "pal-mintsoda-4959ca04.webp",
+      "sha256": "4959ca047c661a1f42f7314d54305e74d29af47abe92a02cb39c75789fd2c972",
+      "variant": "C"
+    },
+    "mistblue": {
+      "file": "pal-mistblue-8a08589d.webp",
+      "sha256": "8a08589d6f2ccc89591a7b360b1913f9692bea8f05107f1272bddc0bc4da959e",
+      "variant": "A"
+    },
+    "mohong": {
+      "file": "pal-mohong-eb765699.webp",
+      "sha256": "eb76569956c2c7a97de23ca69c7562838ee330e7aef58d9e287d97ffd466800b",
+      "variant": "C"
+    },
+    "mono": {
+      "file": "pal-mono-8efe60ce.webp",
+      "sha256": "8efe60cec615607c5e1c369575e3dded0f48978bedb79600df45ecac0b274549",
+      "variant": "C"
+    },
+    "morandi": {
+      "file": "pal-morandi-843c1d61.webp",
+      "sha256": "843c1d61422913b52242c4cffd5d01f59268775f2b0b964c620aaa9e07bd9f86",
+      "variant": "B"
+    },
+    "neon": {
+      "file": "pal-neon-ddee5856.webp",
+      "sha256": "ddee58568d0e6b7a6c628361623b2c663d1e8f1f04a940bcba4391dc124371c1",
+      "variant": "neon"
+    },
+    "ocean": {
+      "file": "pal-ocean-dbc52f3c.webp",
+      "sha256": "dbc52f3ccf1f0347d7ca43fed42fd8112537109005b245a9c6c11c8325740789",
+      "variant": "B"
+    },
+    "qinglv": {
+      "file": "pal-qinglv-4a430654.webp",
+      "sha256": "4a4306549fbb5df5c02d556d13ef373bb03da3da3df3c21bf2fcbce956d58657",
+      "variant": "C"
+    },
+    "roserock": {
+      "file": "pal-roserock-b1ba6366.webp",
+      "sha256": "b1ba6366644906a499ba9a1048f805607843e26bbf75484d5d1b03a3d4e98b85",
+      "variant": "C"
+    },
+    "sagesand": {
+      "file": "pal-sagesand-f655b456.webp",
+      "sha256": "f655b45664cb2284669fa85b13e93fec1c868cf09862b89dae36d888411af8a1",
+      "variant": "A"
+    },
+    "sakura": {
+      "file": "pal-sakura-451bd3ce.webp",
+      "sha256": "451bd3cec818dcaa6a9237eb0d918ca3ec6b61965246b998865bbf169116c936",
+      "variant": "A"
+    },
+    "skycove": {
+      "file": "pal-skycove-ac243ab6.webp",
+      "sha256": "ac243ab6b19990fed5825f028de9700c5a1634a461aa0823920855fd6d078e03",
+      "variant": "C"
+    },
+    "springbud": {
+      "file": "pal-springbud-caafc604.webp",
+      "sha256": "caafc604e8cda974dfd7d9bc1ff45fb49879cb49c4419ae3423a749989b2b5b3",
+      "variant": "B"
+    },
+    "sunset": {
+      "file": "pal-sunset-4b8e75e4.webp",
+      "sha256": "4b8e75e4325274b336edd27955bef4ff45ae5f08dbc9de2506b20f1ff33c4970",
+      "variant": "A"
+    },
+    "vermilion": {
+      "file": "pal-vermilion-264678d4.webp",
+      "sha256": "264678d4bd0d0b589f193bb88468bd0293505db7e5126c826142f4326c8d9cc9",
+      "variant": "A"
+    },
+    "wheatfrost": {
+      "file": "pal-wheatfrost-bf34dfef.webp",
+      "sha256": "bf34dfef1f099343fcd3ebb019d06ebf7f3dc88af9e7ad206d759c3e8cdc51f3",
+      "variant": "C"
+    },
+    "wulanyin": {
+      "file": "pal-wulanyin-a21efe79.webp",
+      "sha256": "a21efe799d34d589836cd811bf0793cdb4fb6cb1f4a4fab84d54e8b1a0a12780",
+      "variant": "C"
+    },
+    "yanzhi": {
+      "file": "pal-yanzhi-66a34fbb.webp",
+      "sha256": "66a34fbb6173c159193985b2b4a5fc57e9fceadf3d21dee5d3dddd71789ad788",
+      "variant": "B"
+    },
+    "zhusha": {
+      "file": "pal-zhusha-17886a07.webp",
+      "sha256": "17886a07b927f9cdf01601d904822b05079934fee50bba0ea453594e9982fb4d",
+      "variant": "A"
+    },
+    "zhuying": {
+      "file": "pal-zhuying-5fd6cf74.webp",
+      "sha256": "5fd6cf74d0c341feccc725e9ada96e0da9753904acd09fdd1071434dfb688e46",
+      "variant": "B"
+    }
+  }
 }

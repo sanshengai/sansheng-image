@@ -31,28 +31,39 @@
       "colors": [
         {
           "name": "蜜桃粉 peach",
-          "hex": "#F6C9B8"
+          "hex": "#F6C9B8",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "杏桃 apricot blush",
-          "hex": "#EFAE98"
+          "hex": "#EFAE98",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "玫瑰灰 rose taupe",
-          "hex": "#C98F86"
+          "hex": "#C98F86",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "奶霜 cream",
-          "hex": "#FBEDE4"
+          "hex": "#FBEDE4",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "米白 linen",
-          "hex": "#F7F1EA"
+          "hex": "#F7F1EA",
+          "slot": "ground",
+          "weight": 0.46
         }
       ],
       "en": "Peach Cream",
       "group": "甜美",
-      "story": "刚出炉的蜜桃挞摆在窗边，奶霜上落着一层薄薄的粉色晨光。"
+      "story": "蜜桃切开，最深的一点粉留在果核旁。",
+      "material_cue": "peach glaze and whipped cream"
     },
     {
       "id": "earth",
@@ -60,28 +71,39 @@
       "colors": [
         {
           "name": "可可 cocoa",
-          "hex": "#7A4E33"
+          "hex": "#7A4E33",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "焦糖 caramel",
-          "hex": "#B9783F"
+          "hex": "#B9783F",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "小麦 wheat",
-          "hex": "#D9B88C"
+          "hex": "#D9B88C",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "赭石 ochre",
-          "hex": "#A0683A"
+          "hex": "#A0683A",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "亚麻 linen",
-          "hex": "#F2E8DA"
+          "hex": "#F2E8DA",
+          "slot": "ground",
+          "weight": 0.46
         }
       ],
       "en": "Caramel Linen",
       "group": "自然",
-      "story": "午后的手作工坊，焦糖在铜锅里慢慢化开，阳光晒暖了一卷亚麻布。"
+      "story": "午后的阳光把亚麻桌布晒成了焦糖色。",
+      "material_cue": "dark cocoa, caramel and undyed flax"
     },
     {
       "id": "morandi",
@@ -89,28 +111,39 @@
       "colors": [
         {
           "name": "雾灰 mist grey",
-          "hex": "#9C9893"
+          "hex": "#9C9893",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "燕麦 oat",
-          "hex": "#C9BBA8"
+          "hex": "#C9BBA8",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "豆沙 bean paste",
-          "hex": "#B39A93"
+          "hex": "#B39A93",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "石墨 slate",
-          "hex": "#6F6D6A"
+          "hex": "#6F6D6A",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "米灰 greige",
-          "hex": "#ECE7E0"
+          "hex": "#ECE7E0",
+          "slot": "ground",
+          "weight": 0.46
         }
       ],
       "en": "Mist Oat",
       "group": "都市",
-      "story": "阴天的窗边，一碗燕麦粥冒着热气，雾把屋里所有的颜色都调成了低声。"
+      "story": "窗上的雾退了一半，露出一小片豆沙灰。",
+      "material_cue": "powdered graphite and raw oatmeal"
     },
     {
       "id": "forest",
@@ -118,28 +151,39 @@
       "colors": [
         {
           "name": "松针 pine",
-          "hex": "#2F5D50"
+          "hex": "#2F5D50",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "苔藓 moss",
-          "hex": "#6B8F71"
+          "hex": "#6B8F71",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "嫩芽 sprout",
-          "hex": "#A7C4A0"
+          "hex": "#A7C4A0",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "麦秆 straw",
-          "hex": "#D9C9A3"
+          "hex": "#D9C9A3",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "晨雾 morning haze",
-          "hex": "#F4F1E8"
+          "hex": "#F4F1E8",
+          "slot": "ground",
+          "weight": 0.46
         }
       ],
       "en": "Pine Mist",
       "group": "自然",
-      "story": "雨后的松林小径，苔藓吸饱了水，晨雾还没有散开。"
+      "story": "晨雾还没散，松针下的嫩芽先亮了起来。",
+      "material_cue": "pine needles and moss on pale straw"
     },
     {
       "id": "ocean",
@@ -147,28 +191,39 @@
       "colors": [
         {
           "name": "深海 deep sea",
-          "hex": "#1F6F8B"
+          "hex": "#1F6F8B",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "潟湖 lagoon",
-          "hex": "#4FA3C7"
+          "hex": "#4FA3C7",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "浅滩 shallows",
-          "hex": "#9ED3E6"
+          "hex": "#9ED3E6",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "细沙 sand",
-          "hex": "#E9CF9F"
+          "hex": "#E9CF9F",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "浪花 foam",
-          "hex": "#F7FBFC"
+          "hex": "#F7FBFC",
+          "slot": "ground",
+          "weight": 0.46
         }
       ],
       "en": "Sea Salt Cove",
       "group": "自然",
-      "story": "退潮后的浅湾，海水一层层蓝下去，脚下是被太阳晒暖的细沙。"
+      "story": "白浪翻过浅滩，沙里藏着一片深蓝。",
+      "material_cue": "sea glass, white foam and fine sand"
     },
     {
       "id": "film",
@@ -176,28 +231,39 @@
       "colors": [
         {
           "name": "砖红 brick",
-          "hex": "#C8553D"
+          "hex": "#C8553D",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "暖橘 tangerine",
-          "hex": "#F2A65A"
+          "hex": "#F2A65A",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "奶黄 cream yellow",
-          "hex": "#F5D6A1"
+          "hex": "#F5D6A1",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "栗棕 chestnut",
-          "hex": "#8C5A3C"
+          "hex": "#8C5A3C",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "相纸 photo paper",
-          "hex": "#EFE7DA"
+          "hex": "#EFE7DA",
+          "slot": "ground",
+          "weight": 0.46
         }
       ],
       "en": "Faded Photo",
       "group": "怀旧",
-      "story": "抽屉深处翻出一张旧照片，砖红褪成了暖橘，边角泛着奶黄的光。"
+      "story": "旧相纸的边缘泛黄，红砖墙还晒着太阳。",
+      "material_cue": "faded brick and amber film stock"
     },
     {
       "id": "qinglv",
@@ -205,28 +271,39 @@
       "colors": [
         {
           "name": "石青 azurite teal",
-          "hex": "#2E6E65"
+          "hex": "#2E6E65",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "石绿 malachite",
-          "hex": "#5C9E8F"
+          "hex": "#5C9E8F",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "浅碧 pale jade",
-          "hex": "#A7C7B5"
+          "hex": "#A7C7B5",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "赭石 ochre",
-          "hex": "#C9A56B"
+          "hex": "#C9A56B",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "宣纸白 rice paper",
-          "hex": "#F3EDE0"
+          "hex": "#F3EDE0",
+          "slot": "ground",
+          "weight": 0.46
         }
       ],
       "en": "Azure Mountains",
       "group": "东方",
-      "story": "石青与石绿一层层敷在绢上，远山像《千里江山图》那样缓缓起伏。"
+      "story": "两层青山之间，留一道细细的赭色山路。",
+      "material_cue": "azurite, malachite and pale Xuan paper"
     },
     {
       "id": "zhusha",
@@ -234,28 +311,39 @@
       "colors": [
         {
           "name": "朱砂红 cinnabar red",
-          "hex": "#B83B2E"
+          "hex": "#B83B2E",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "泥金 muted gold",
-          "hex": "#D9A441"
+          "hex": "#D9A441",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "墨黑 ink black",
-          "hex": "#2B2B2B"
+          "hex": "#2B2B2B",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "缃色 pale yellow",
-          "hex": "#E8D9B5"
+          "hex": "#E8D9B5",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "宣纸白 rice paper",
-          "hex": "#F6F0E4"
+          "hex": "#F6F0E4",
+          "slot": "ground",
+          "weight": 0.46
         }
       ],
       "en": "Cinnabar & Gold",
       "group": "东方",
-      "story": "红墙下刚贴好的春联，朱砂还没干透，泥金在灯笼下微微发亮。"
+      "story": "一枚朱印落下，纸边的泥金才显出光来。",
+      "material_cue": "vermilion seal paste and matte gold leaf"
     },
     {
       "id": "mono",
@@ -263,28 +351,39 @@
       "colors": [
         {
           "name": "墨黑 ink black",
-          "hex": "#1A1A1A"
+          "hex": "#1A1A1A",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "深灰 dark grey",
-          "hex": "#555555"
+          "hex": "#555555",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "中灰 mid grey",
-          "hex": "#9A9A9A"
+          "hex": "#9A9A9A",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "浅灰 light grey",
-          "hex": "#D6D6D6"
+          "hex": "#D6D6D6",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "纸白 paper white",
-          "hex": "#F7F5F0"
+          "hex": "#F7F5F0",
+          "slot": "ground",
+          "weight": 0.46
         }
       ],
       "en": "Single Ink",
       "group": "都市",
-      "story": "一张宣纸、一方砚台，浓淡干湿之间，把力气都留给线条。"
+      "story": "浓墨落在纸上，笔尾只剩一层浅灰。",
+      "material_cue": "charcoal and chalk on ivory stock"
     },
     {
       "id": "neon",
@@ -292,28 +391,39 @@
       "colors": [
         {
           "name": "夜空蓝 night navy",
-          "hex": "#0F1026"
+          "hex": "#0F1026",
+          "slot": "ground",
+          "weight": 0.46
         },
         {
           "name": "电光紫 electric violet",
-          "hex": "#7B2FF7"
+          "hex": "#7B2FF7",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "霓虹青 neon cyan",
-          "hex": "#00D1FF"
+          "hex": "#00D1FF",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "霓虹粉 neon pink",
-          "hex": "#FF3CAC"
+          "hex": "#FF3CAC",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "柠檬黄 lemon",
-          "hex": "#F9F871"
+          "hex": "#F9F871",
+          "slot": "accent",
+          "weight": 0.06
         }
       ],
       "en": "Midnight Neon",
       "group": "都市",
-      "story": "凌晨的雨街，霓虹招牌倒映在积水里，碎成一地电光紫与玫瑰粉。"
+      "story": "午夜的路口，一线柠黄划开蓝紫夜色。",
+      "material_cue": "electric violet and cyan against midnight enamel"
     },
     {
       "id": "sunset",
@@ -321,28 +431,39 @@
       "colors": [
         {
           "name": "落日橙 sunset orange",
-          "hex": "#F28C50"
+          "hex": "#F28C50",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "蜜桃 peach",
-          "hex": "#F7B58A"
+          "hex": "#F7B58A",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "杏黄 apricot",
-          "hex": "#F6D08E"
+          "hex": "#F6D08E",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "豆沙玫瑰 dusty rose",
-          "hex": "#C9757A"
+          "hex": "#C9757A",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "暖白 warm white",
-          "hex": "#FBF1E6"
+          "hex": "#FBF1E6",
+          "slot": "ground",
+          "weight": 0.46
         }
       ],
       "en": "Sunset Town",
       "group": "怀旧",
-      "story": "傍晚最后十分钟，整座小城被晒成橘色，窗台上还留着一抹豆沙玫瑰。"
+      "story": "夕阳沿着橙红的屋脊，一盏一盏点亮窗子。",
+      "material_cue": "apricot light and dusty rose stucco"
     },
     {
       "id": "creamcoffee",
@@ -350,28 +471,39 @@
       "colors": [
         {
           "name": "拿铁 latte",
-          "hex": "#C9A27E"
+          "hex": "#C9A27E",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "奶泡 milk foam",
-          "hex": "#EBDCC6"
+          "hex": "#EBDCC6",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "摩卡 mocha",
-          "hex": "#8A5F45"
+          "hex": "#8A5F45",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "焦糖 caramel",
-          "hex": "#B97A4A"
+          "hex": "#B97A4A",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "燕麦白 oat white",
-          "hex": "#F6EEE2"
+          "hex": "#F6EEE2",
+          "slot": "ground",
+          "weight": 0.46
         }
       ],
       "en": "Cream & Coffee",
       "group": "甜美",
-      "story": "拿铁杯里一圈圈拉花：奶泡、焦糖与摩卡，慢慢在勺子底下化开。"
+      "story": "奶泡慢慢化开，杯边留下一圈深咖啡。",
+      "material_cue": "toasted coffee and oat milk"
     },
     {
       "id": "mintsoda",
@@ -379,28 +511,39 @@
       "colors": [
         {
           "name": "薄荷 mint",
-          "hex": "#9FE0C8"
+          "hex": "#9FE0C8",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "冰蓝 ice blue",
-          "hex": "#A9DCEB"
+          "hex": "#A9DCEB",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "青柠 lime",
-          "hex": "#D6EE9C"
+          "hex": "#D6EE9C",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "浅柠檬 lemon",
-          "hex": "#FBF3A5"
+          "hex": "#FBF3A5",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "气泡白 fizz white",
-          "hex": "#F4FBF8"
+          "hex": "#F4FBF8",
+          "slot": "ground",
+          "weight": 0.46
         }
       ],
       "en": "Mint Soda",
       "group": "甜美",
-      "story": "夏天午后的玻璃杯，气泡一串串往上冒，薄荷叶和青柠在冰块间打转。"
+      "story": "冰蓝气泡浮到杯口，碰到一点青柠黄。",
+      "material_cue": "mint glass and lemon zest"
     },
     {
       "id": "mistblue",
@@ -408,260 +551,782 @@
       "colors": [
         {
           "name": "雾蓝 mist blue",
-          "hex": "#A7BCD0"
+          "hex": "#A7BCD0",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "灰紫蓝 grey periwinkle",
-          "hex": "#B9B6D6"
+          "hex": "#B9B6D6",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "淡青 pale teal",
-          "hex": "#C6DDD9"
+          "hex": "#C6DDD9",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "云灰 cloud grey",
-          "hex": "#D7DBE0"
+          "hex": "#D7DBE0",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "晨白 dawn white",
-          "hex": "#F3F6F8"
+          "hex": "#F3F6F8",
+          "slot": "ground",
+          "weight": 0.46
         }
       ],
       "en": "Lake Mist",
       "group": "都市",
-      "story": "清晨六点的湖面，水汽还浮着，蓝里透出一点淡淡的紫。"
+      "story": "清晨的湖面把远山洗成了很淡的蓝紫。",
+      "material_cue": "silver mist and pale periwinkle glass"
     },
     {
       "id": "sakura",
       "name": "樱花和纸",
       "en": "Sakura Washi",
       "group": "甜美",
-      "story": "一片樱花落在和纸信笺上，粉得很淡，像一声轻轻的叹息。",
+      "story": "一片新绿从层层浅粉里探出头。",
       "colors": [
         {
           "name": "樱粉 sakura",
-          "hex": "#F3C9D3"
+          "hex": "#F3C9D3",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "藕粉 lotus pink",
-          "hex": "#E5A9B8"
+          "hex": "#E5A9B8",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "新叶绿 young leaf",
-          "hex": "#B7C9B2"
+          "hex": "#B7C9B2",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "和纸米 washi",
-          "hex": "#F3E6E1"
+          "hex": "#F3E6E1",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "雪白 snow",
-          "hex": "#FBF6F2"
+          "hex": "#FBF6F2",
+          "slot": "ground",
+          "weight": 0.46
         }
-      ]
+      ],
+      "material_cue": "blush petals and warm washi"
     },
     {
       "id": "indigo",
       "name": "靛蓝夜航",
       "en": "Indigo Voyage",
       "group": "都市",
-      "story": "深靛色的夜里，航船上只亮着一盏暖灯，安静地驶向远方。",
+      "story": "深蓝的海上，灯塔只留一粒金色。",
       "colors": [
         {
           "name": "夜靛 night indigo",
-          "hex": "#1B2A49"
+          "hex": "#1B2A49",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "海军蓝 navy",
-          "hex": "#2F4B7C"
+          "hex": "#2F4B7C",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "雾蓝 haze blue",
-          "hex": "#6D8EC1"
+          "hex": "#6D8EC1",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "灯火金 lamp gold",
-          "hex": "#E7C37A"
+          "hex": "#E7C37A",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "纸白 paper",
-          "hex": "#F1EFE9"
+          "hex": "#F1EFE9",
+          "slot": "ground",
+          "weight": 0.46
         }
-      ]
+      ],
+      "material_cue": "indigo dye and a small brass glint"
     },
     {
       "id": "amber",
       "name": "琥珀秋叶",
       "en": "Amber Autumn",
       "group": "怀旧",
-      "story": "银杏落满石阶，琥珀与赭红叠在一起，像夹在旧书里的那片秋天。",
+      "story": "翻开旧书，一片银杏还留着秋天的金黄。",
       "colors": [
         {
           "name": "琥珀 amber",
-          "hex": "#C2781F"
+          "hex": "#C2781F",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "银杏黄 ginkgo",
-          "hex": "#E2A73B"
+          "hex": "#E2A73B",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "赭红 russet",
-          "hex": "#8C4A2F"
+          "hex": "#8C4A2F",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "旧书页 old page",
-          "hex": "#D9C08F"
+          "hex": "#D9C08F",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "暖白 warm white",
-          "hex": "#F6EEDC"
+          "hex": "#F6EEDC",
+          "slot": "ground",
+          "weight": 0.46
         }
-      ]
+      ],
+      "material_cue": "amber resin and aged book cloth"
     },
     {
       "id": "lilac",
       "name": "紫藤薄暮",
       "en": "Wisteria Dusk",
       "group": "甜美",
-      "story": "黄昏后的紫藤架下，淡紫与藕荷垂成一道帘，风里还有一线暖灰。",
+      "story": "暮色收拢，最后一串藤花垂在灰墙上。",
       "colors": [
         {
           "name": "紫藤 wisteria",
-          "hex": "#B8A7D6"
+          "hex": "#B8A7D6",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "藕荷 pale lilac",
-          "hex": "#D9CCE8"
+          "hex": "#D9CCE8",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "深紫 deep violet",
-          "hex": "#8E7BB5"
+          "hex": "#8E7BB5",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "暖灰 warm grey",
-          "hex": "#CFC3C9"
+          "hex": "#CFC3C9",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "薄雾白 mist",
-          "hex": "#F5F1F7"
+          "hex": "#F5F1F7",
+          "slot": "ground",
+          "weight": 0.46
         }
-      ]
+      ],
+      "material_cue": "lilac petals and soft dusk grey"
     },
     {
       "id": "roserock",
       "name": "雾玫岩灰",
       "en": "Rose & Slate",
       "group": "温柔力量",
-      "story": "雾气散在石板与干玫瑰之间，温柔里带着不轻飘的沉着分寸。",
+      "story": "灰蓝岩面迎着晨光，边缘浮起一线玫瑰粉。",
       "colors": [
         {
           "name": "雾玫粉 dusty rose",
-          "hex": "#D9B2B3"
+          "hex": "#D9B2B3",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "岩蓝灰 slate blue",
-          "hex": "#6E7F8D"
+          "hex": "#6E7F8D",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "深可可 deep cocoa",
-          "hex": "#7A6256"
+          "hex": "#7A6256",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "柔雾粉 pale rose mist",
-          "hex": "#E7D5D2"
+          "hex": "#E7D5D2",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "象牙纸底 ivory paper",
-          "hex": "#F4EEE7"
+          "hex": "#F4EEE7",
+          "slot": "ground",
+          "weight": 0.46
         }
-      ]
+      ],
+      "material_cue": "dusty rose and blue-grey slate"
     },
     {
       "id": "sagesand",
       "name": "鼠尾暖沙",
       "en": "Sage & Sand",
       "group": "温柔力量",
-      "story": "风掠过鼠尾草坡与暖沙丘，柔和开阔，看久了眼睛依然松弛。",
+      "story": "鼠尾草的背面有些灰，衬得沙地更暖了。",
       "colors": [
         {
           "name": "鼠尾草绿 sage green",
-          "hex": "#A8B8A1"
+          "hex": "#A8B8A1",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "苔岩灰绿 moss grey",
-          "hex": "#8A907F"
+          "hex": "#8A907F",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "深胡桃 deep walnut",
-          "hex": "#57483F"
+          "hex": "#57483F",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "暖沙米 warm sand",
-          "hex": "#E8DDCC"
+          "hex": "#E8DDCC",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "淡宣纸 light rice paper",
-          "hex": "#F4EFE6"
+          "hex": "#F4EFE6",
+          "slot": "ground",
+          "weight": 0.46
         }
-      ]
+      ],
+      "material_cue": "sage velvet and sunlit sand"
     },
     {
       "id": "cardamom",
       "name": "豆蔻奶油",
       "en": "Cardamom & Cream",
       "group": "温柔力量",
-      "story": "青瓷般微凉的豆蔻青托着一盏奶油杏，角落点一抹暖陶粉。",
+      "story": "豆青小碟盛着奶油，碟沿露出一点陶粉。",
       "colors": [
         {
           "name": "豆蔻青 cardamom celadon",
-          "hex": "#A9C6BC"
+          "hex": "#A9C6BC",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "陶粉 terracotta blush",
-          "hex": "#C98F84"
+          "hex": "#C98F84",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "焦糖深棕 roasted chestnut",
-          "hex": "#7C5E4E"
+          "hex": "#7C5E4E",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "奶油杏 cream apricot",
-          "hex": "#F0E4D6"
+          "hex": "#F0E4D6",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "瓷白暖米 porcelain cream",
-          "hex": "#F7F1E8"
+          "hex": "#F7F1E8",
+          "slot": "ground",
+          "weight": 0.46
         }
-      ]
+      ],
+      "material_cue": "celadon glaze and pale cream"
     },
     {
       "id": "wheatfrost",
       "name": "麦穗雾凇",
       "en": "Wheat & Frost",
       "group": "温柔力量",
-      "story": "晨光漫过哑光麦穗与霜林，既有丰收的暖意，又收得住克制分寸。",
+      "story": "雾凇还挂在枝上，麦穗已被晨光染金。",
       "colors": [
         {
           "name": "麦穗金 matte wheat gold",
-          "hex": "#D8B76A"
+          "hex": "#D8B76A",
+          "slot": "primary",
+          "weight": 0.23
         },
         {
           "name": "雾凇绿 frost pine",
-          "hex": "#879989"
+          "hex": "#879989",
+          "slot": "secondary",
+          "weight": 0.15
         },
         {
           "name": "暖墨炭 warm bronze ink",
-          "hex": "#595650"
+          "hex": "#595650",
+          "slot": "accent",
+          "weight": 0.06
         },
         {
           "name": "浅燕麦 pale oat",
-          "hex": "#E6D9BE"
+          "hex": "#E6D9BE",
+          "slot": "tertiary",
+          "weight": 0.1
         },
         {
           "name": "亚麻奶白 linen paper",
-          "hex": "#F4F0E8"
+          "hex": "#F4F0E8",
+          "slot": "ground",
+          "weight": 0.46
+        }
+      ],
+      "material_cue": "golden ears of wheat and frosted linen"
+    },
+    {
+      "id": "inkpaper",
+      "name": "深蓝纸白",
+      "en": "Prussian Ink & Paper",
+      "group": "日常",
+      "story": "蓝墨在纸上洇开，雾蓝止于折痕，另一页仍是暖白。",
+      "material_cue": "matte warm cotton paper, deep Prussian navy pigment and misty sky blue",
+      "colors": [
+        {
+          "name": "深蓝 Prussian navy",
+          "hex": "#254174",
+          "slot": "primary",
+          "weight": 0.24,
+          "tier": "lead"
+        },
+        {
+          "name": "雾蓝 mist blue",
+          "hex": "#A7C2E6",
+          "slot": "secondary",
+          "weight": 0.18,
+          "tier": "lead"
+        },
+        {
+          "name": "暖纸白 warm paper",
+          "hex": "#F5E9DF",
+          "slot": "ground",
+          "weight": 0.48,
+          "tier": "lead"
+        },
+        {
+          "name": "靛墨 deep ink",
+          "hex": "#162A4C",
+          "slot": "support",
+          "weight": 0.1,
+          "tier": "support"
         }
       ]
+    },
+    {
+      "id": "apricotclay",
+      "name": "杏粉陶土",
+      "en": "Apricot Clay",
+      "group": "日常",
+      "story": "杏子剥了皮，搁在一只还带窑温的陶碗里。",
+      "material_cue": "apricot glaze and warm fired clay",
+      "colors": [
+        {
+          "name": "奶油杏 pale apricot",
+          "hex": "#F7E2CF",
+          "slot": "primary",
+          "weight": 0.25,
+          "tier": "lead"
+        },
+        {
+          "name": "杏粉 apricot blush",
+          "hex": "#FABBA5",
+          "slot": "secondary",
+          "weight": 0.17,
+          "tier": "lead"
+        },
+        {
+          "name": "陶土 fired clay",
+          "hex": "#D1643A",
+          "slot": "accent",
+          "weight": 0.1,
+          "tier": "lead"
+        },
+        {
+          "name": "深褐 umber",
+          "hex": "#6F3F2E",
+          "slot": "support",
+          "weight": 0.06,
+          "tier": "support"
+        },
+        {
+          "name": "暖白 warm white",
+          "hex": "#FAF3EC",
+          "slot": "ground",
+          "weight": 0.42,
+          "tier": "support"
+        }
+      ]
+    },
+    {
+      "id": "skycove",
+      "name": "天蓝海盐",
+      "en": "Sky Cove",
+      "group": "日常",
+      "story": "海风吹过浅绿的水，盐粒在沙滩上闪了一下。",
+      "material_cue": "clear sky, sea glass and pale shell",
+      "colors": [
+        {
+          "name": "天蓝 sky blue",
+          "hex": "#88BDE9",
+          "slot": "primary",
+          "weight": 0.24,
+          "tier": "lead"
+        },
+        {
+          "name": "盐绿 sea glass",
+          "hex": "#A4C4B7",
+          "slot": "secondary",
+          "weight": 0.17,
+          "tier": "lead"
+        },
+        {
+          "name": "贝沙 shell sand",
+          "hex": "#F6DFC9",
+          "slot": "tertiary",
+          "weight": 0.11,
+          "tier": "lead"
+        },
+        {
+          "name": "深海墨 slate ink",
+          "hex": "#365566",
+          "slot": "support",
+          "weight": 0.06,
+          "tier": "support"
+        },
+        {
+          "name": "盐白 salt white",
+          "hex": "#F8F4EE",
+          "slot": "ground",
+          "weight": 0.42,
+          "tier": "support"
+        }
+      ]
+    },
+    {
+      "id": "vermilion",
+      "name": "朱红杏橙",
+      "en": "Vermilion & Apricot",
+      "group": "日常",
+      "story": "橙黄铺满摊头，一张朱红价签最先被看见。",
+      "material_cue": "vermilion lacquer and sunlit orange peel",
+      "colors": [
+        {
+          "name": "朱红 vermilion",
+          "hex": "#D63321",
+          "slot": "accent",
+          "weight": 0.11,
+          "tier": "lead"
+        },
+        {
+          "name": "杏橙 apricot orange",
+          "hex": "#F89B62",
+          "slot": "primary",
+          "weight": 0.25,
+          "tier": "lead"
+        },
+        {
+          "name": "蜜黄 honey yellow",
+          "hex": "#FCE092",
+          "slot": "secondary",
+          "weight": 0.16,
+          "tier": "lead"
+        },
+        {
+          "name": "焦墨 brown ink",
+          "hex": "#3E241C",
+          "slot": "support",
+          "weight": 0.06,
+          "tier": "support"
+        },
+        {
+          "name": "米白 ivory",
+          "hex": "#FAF3EC",
+          "slot": "ground",
+          "weight": 0.42,
+          "tier": "support"
+        }
+      ]
+    },
+    {
+      "id": "springbud",
+      "name": "嫩芽初春",
+      "en": "First Buds",
+      "group": "日常",
+      "story": "新芽刚刚展开，花苞里还收着一点浅粉。",
+      "material_cue": "young leaves, butter yellow and petal pink",
+      "colors": [
+        {
+          "name": "嫩叶 bud green",
+          "hex": "#B2C282",
+          "slot": "primary",
+          "weight": 0.24,
+          "tier": "lead"
+        },
+        {
+          "name": "浅黄 butter yellow",
+          "hex": "#FCE5A6",
+          "slot": "secondary",
+          "weight": 0.18,
+          "tier": "lead"
+        },
+        {
+          "name": "花苞粉 bud pink",
+          "hex": "#F9CBC4",
+          "slot": "accent",
+          "weight": 0.1,
+          "tier": "lead"
+        },
+        {
+          "name": "苔墨 moss ink",
+          "hex": "#4A5438",
+          "slot": "support",
+          "weight": 0.06,
+          "tier": "support"
+        },
+        {
+          "name": "粉白 soft white",
+          "hex": "#FAF6EE",
+          "slot": "ground",
+          "weight": 0.42,
+          "tier": "support"
+        }
+      ]
+    },
+    {
+      "id": "zhuying",
+      "name": "竹影槐黄",
+      "en": "Bamboo & Pagoda Blossom",
+      "group": "东方",
+      "story": "竹帘把绿影筛得很细，案上只落了一朵槐黄。",
+      "material_cue": "cool bamboo ink and a touch of matte yellow dye",
+      "colors": [
+        {
+          "name": "竹墨 bamboo ink",
+          "hex": "#354E45",
+          "slot": "primary",
+          "weight": 0.24
+        },
+        {
+          "name": "灰绿 grey green",
+          "hex": "#7A9387",
+          "slot": "secondary",
+          "weight": 0.16
+        },
+        {
+          "name": "槐黄 blossom yellow",
+          "hex": "#C6A348",
+          "slot": "accent",
+          "weight": 0.06
+        },
+        {
+          "name": "浅沙 pale sand",
+          "hex": "#D9C89A",
+          "slot": "tertiary",
+          "weight": 0.1
+        },
+        {
+          "name": "暖宣 warm paper",
+          "hex": "#F0EADB",
+          "slot": "ground",
+          "weight": 0.44
+        }
+      ],
+      "mood_cue": "可让一处小小的暖色停在大片疏影之间。"
+    },
+    {
+      "id": "mohong",
+      "name": "墨红映砂",
+      "en": "Lacquer & Sand",
+      "group": "东方",
+      "story": "漆盒合上时，暗红的光映在灰绿的石台上。",
+      "material_cue": "deep red lacquer, muted jade and stone dust",
+      "colors": [
+        {
+          "name": "墨红 lacquer red",
+          "hex": "#8C2F2D",
+          "slot": "primary",
+          "weight": 0.18
+        },
+        {
+          "name": "灰粉 dusty red",
+          "hex": "#B76F6A",
+          "slot": "accent",
+          "weight": 0.08
+        },
+        {
+          "name": "砂褐 sand brown",
+          "hex": "#8E8075",
+          "slot": "tertiary",
+          "weight": 0.1
+        },
+        {
+          "name": "玉灰 pale jade",
+          "hex": "#B7C5B7",
+          "slot": "secondary",
+          "weight": 0.2
+        },
+        {
+          "name": "米纸 rice paper",
+          "hex": "#EDE6D9",
+          "slot": "ground",
+          "weight": 0.44
+        }
+      ],
+      "mood_cue": "可把深红收在视线先落下的一处。"
+    },
+    {
+      "id": "bianshui",
+      "name": "汴水暮色",
+      "en": "Bianshui Twilight",
+      "group": "东方",
+      "story": "汴水收住天光，岸边的柳色里亮起两盏灯。",
+      "material_cue": "twilight slate blue, willow grey-green and lantern gold on warm Xuan paper",
+      "colors": [
+        {
+          "name": "暮灰蓝 twilight slate blue",
+          "hex": "#4F6072",
+          "slot": "primary",
+          "weight": 0.22
+        },
+        {
+          "name": "陶红 muted terracotta",
+          "hex": "#B56A58",
+          "slot": "accent",
+          "weight": 0.1
+        },
+        {
+          "name": "灯金 pale lantern gold",
+          "hex": "#D9B07C",
+          "slot": "accent",
+          "weight": 0.08
+        },
+        {
+          "name": "柳灰绿 willow grey-green",
+          "hex": "#8DB8A7",
+          "slot": "secondary",
+          "weight": 0.14
+        },
+        {
+          "name": "暖宣 warm Xuan paper",
+          "hex": "#F1EADF",
+          "slot": "ground",
+          "weight": 0.46
+        }
+      ],
+      "mood_cue": "可让两处微暖的亮点隔着一段水色相望。"
+    },
+    {
+      "id": "yanzhi",
+      "name": "胭脂暖灰",
+      "en": "Rouge & Warm Grey",
+      "group": "东方",
+      "story": "胭脂从绢面慢慢洇开，到褶边已是暖灰。",
+      "material_cue": "diluted rouge, warm stone and fine silk",
+      "colors": [
+        {
+          "name": "胭脂 rouge",
+          "hex": "#A45668",
+          "slot": "accent",
+          "weight": 0.09
+        },
+        {
+          "name": "藕粉 lotus pink",
+          "hex": "#D59BA8",
+          "slot": "primary",
+          "weight": 0.21
+        },
+        {
+          "name": "暖灰 warm grey",
+          "hex": "#C7C1B5",
+          "slot": "secondary",
+          "weight": 0.15
+        },
+        {
+          "name": "绢米 pale silk",
+          "hex": "#E7DDD3",
+          "slot": "tertiary",
+          "weight": 0.1
+        },
+        {
+          "name": "月白 porcelain white",
+          "hex": "#F5F0EA",
+          "slot": "ground",
+          "weight": 0.45
+        }
+      ],
+      "mood_cue": "可将深浅两层粉错开，留出安静的边角。"
+    },
+    {
+      "id": "wulanyin",
+      "name": "雾蓝银灰",
+      "en": "Mist & Silver",
+      "group": "东方",
+      "story": "薄雾从蓝山退去，露出一线银灰的远岸。",
+      "material_cue": "mist blue, brushed silver and pale unbleached silk",
+      "colors": [
+        {
+          "name": "雾蓝 mist blue",
+          "hex": "#607E95",
+          "slot": "primary",
+          "weight": 0.22
+        },
+        {
+          "name": "浅蓝 powder blue",
+          "hex": "#A8C3D6",
+          "slot": "secondary",
+          "weight": 0.15
+        },
+        {
+          "name": "银灰 silver grey",
+          "hex": "#B8AEA6",
+          "slot": "tertiary",
+          "weight": 0.1
+        },
+        {
+          "name": "绢沙 raw silk",
+          "hex": "#E2D0BC",
+          "slot": "accent",
+          "weight": 0.07
+        },
+        {
+          "name": "霜白 frost white",
+          "hex": "#F3EEEB",
+          "slot": "ground",
+          "weight": 0.46
+        }
+      ],
+      "mood_cue": "可让远处的轮廓轻轻融进底色。"
     },
     {
       "id": "brand",

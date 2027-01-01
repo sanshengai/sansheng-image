@@ -30,6 +30,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from stylebook import build as BD  # noqa: E402
 from stylebook import stylecode as SC  # noqa: E402
 
+pytestmark = pytest.mark.usefixtures("gallery_swatches")
+
 TEMPLATE = Path(BD.PICKER)
 
 BROWSER_BOUNDARY = ("需要 playwright + Chromium：浏览器行为（渲染、复制、搜索、三问、手机排版、动态降级、减少动态效果）"
@@ -143,7 +145,7 @@ def synthetic_motion(tmp_path_factory):
 
 
 @pytest.fixture(scope="module")
-def built(tmp_path_factory, synthetic_motion):
+def built(gallery_swatches, tmp_path_factory, synthetic_motion):
     mp = pytest.MonkeyPatch()
     mp.setenv("SANSHENG_IMAGE_PROFILE", str(_no_profile(tmp_path_factory)))
     mp.delenv(BD.BRAND_DIR_ENV, raising=False)
@@ -403,8 +405,9 @@ def test_embedded_data_matches_registry_and_manifest(built):
     assert all(reviewed_shots[pal] <= shots[pal] for pal in reviewed_shots)
     for pid, lst in meta["palShots"].items():
         assert all(x["kind"] == f"pl-{pid}" and x["k"] in ("o", "i") and x["ratio"] > 0 for x in lst)
-    assert {c: set(v["pals"]) for c, v in meta["palCompare"].items()} == {c: v - {"orig"} for c, v in compare.items() if c in selection["comparisons"] and "orig" in v and v - {"orig"}}
-    assert all(v["ratio"] > 0 for v in meta["palCompare"].values())
+    assert not compare and "palCompare" not in meta
+    assert shots == reviewed_shots and sum(map(len, shots.values())) == 36
+    assert {n for n in names if n.startswith("pal-")} == {v["file"] for v in selection["swatch_cards"].values()}
 
     want_scenes = [s["id"] for s in reg["scenes"] if not s.get("hidden") and not s.get("site_hide") and s.get("use")]
     assert [s["id"] for s in meta["scenes"]] == want_scenes
@@ -420,7 +423,7 @@ def test_embedded_data_matches_registry_and_manifest(built):
     assert meta["first"] == "wxcover" and meta["kinds"] == BD.SITE_KINDS and meta["labels"] == BD.KIND_LABELS
     stars = json.loads((BD.CT.ROOT / "gallery" / "github-meta.json").read_text(encoding="utf-8")).get("stars")
     assert meta["githubStars"] == (stars if isinstance(stars, int) and not isinstance(stars, bool) and stars > 0 else "")  # 0 星不展示
-    assert meta["metrics"] == {"styles": len(cands), "scenes": len(want_scenes), "palettes": len(named), "samples": sum(n not in (*BD.BRAND_IMAGES, BD.BRAND_LOGO_NAME) and not n.endswith("-anchor.webp") and not n.startswith("hero-") for n in names)}
+    assert meta["metrics"] == {"styles": len(cands), "scenes": len(want_scenes), "palettes": len(named), "samples": sum(n not in (*BD.BRAND_IMAGES, BD.BRAND_LOGO_NAME) and not n.endswith("-anchor.webp") and not n.startswith(("hero-", "pal-")) for n in names)}
 
     assert "featured" not in meta  # 精选 12 区已删，首屏下面直接是画风库
     # 首屏展台：人工挑的「每种画风一张代表作」，静态图有单独的清晰图并登记进 manifest；一种画风只出现一次
@@ -980,14 +983,15 @@ def test_copied_code_roundtrips_defaults_and_modes(browser, built):
         sc = SC.parse(code)
         assert (sc.scene, sc.style, sc.palette, sc.light, sc.sat) == ("xhs", free, pal, -1, 1) and SC.validate(sc) == []
         assert SC.find(line) == [code]  # 整句里只有一个完整有效码
-        expected = f"用叁笙生图帮我出一组{xhs['name']}：画风 {free} {cands[free]['name']}，色系「{pals[pal]['name']}」（{code}）。内容是："
+        product = re.search(r"^# (.+)$", (ROOT / "SKILL.md").read_text(encoding="utf-8"), re.M).group(1)
+        expected = f"用{product}帮我出一组{xhs['name']}：画风 {free} {cands[free]['name']}，色系「{pals[pal]['name']}」（{code}）。内容是："
         assert line == expected
 
         # 只用一次：复制出去的就是页面上显示的整句
         page.evaluate(STUB_CLIPBOARD)
         page.click("#dlg-copy")
         once = page.evaluate("window.__copied")
-        assert once == line and once.startswith("用叁笙生图帮我出一组") and once.endswith(f"（{code}）。内容是：")
+        assert once == line and once.startswith(f"用{product}帮我出一组") and once.endswith(f"（{code}）。内容是：")
         assert SC.parse(SC.find(once)[0]).scene == "xhs"
         assert page.inner_text("#dlg-copy") == "已复制"
         page.wait_for_function("document.getElementById('dlg-copy').textContent === '复制给 AI'", timeout=5000)
@@ -1048,16 +1052,68 @@ def test_locked_style_cannot_recolor_and_brand_needs_hex(browser, built):
         code = SC.find(page.inner_text("#dlg-copyline"))[0]
         assert code.endswith("-hex.1F6F8B.F4F1E8") and SC.parse(code).custom == ("#1F6F8B", "#F4F1E8")
         assert page.locator("#dlg-copy").is_enabled()
+        assert page.locator("#dlg-cmp .cmp-brand-bar i").count() == 2
+        assert not page.locator("#dlg-cmp img").count()
 
 
-@pytest.mark.parametrize('width', [1440, 390])
+def test_postcard_font_and_glyph_guard():
+    import base64
+    import hashlib
+    import build_palette_font as brush
+    import public_export as export
+
+    css = brush.STYLESHEET.read_text(encoding="utf-8")
+    (payload,) = brush.PAYLOAD.findall(css)
+    data = base64.b64decode(payload, validate=True)
+    assert data.startswith(b"wOF2")
+    assert hashlib.sha256(data).hexdigest() == export.PALETTE_WOFF2_SHA
+    assert hashlib.sha256((brush.FONTS / "OFL.txt").read_bytes()).hexdigest() == brush.LICENSE_SHA
+    assert len(brush.lettering()) == 111
+    assert '"Palette Brush", "Xingkai SC", "Kaiti SC", serif' in css
+
+    class Incomplete:
+        def getBestCmap(self):
+            return {ord("竹"): "bamboo"}
+
+    for chars, msg in [(set(), "为空"), ({"影"}, "缺少字形")]:
+        with pytest.raises(ValueError, match=msg):
+            brush.check_glyphs(Incomplete(), chars)
+
+
+def test_postcard_typography_offline(browser, built):
+    _, html = built
+    page = browser.new_page()
+    try:
+        page.goto(html.as_uri() + "#tab=palettes")
+        page.locator('#pal-categories [data-group=""]').click()
+        page.evaluate("document.fonts.ready")
+        # 检查实际渲染，避免回退字体冒充已成功载入的内嵌字体。
+        session = page.context.new_cdp_session(page)
+        session.send("DOM.enable")
+        session.send("CSS.enable")
+        root = session.send("DOM.getDocument")["root"]["nodeId"]
+        nodes = session.send("DOM.querySelectorAll", {"nodeId": root, "selector": ".pal-sign b,.pal-seal"})["nodeIds"]
+        assert len(nodes) == 39
+        for node in nodes:
+            (font,) = session.send("CSS.getPlatformFontsForNode", {"nodeId": node})["fonts"]
+            assert font["familyName"] == "Palette Brush" and font["isCustomFont"]
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize('width', [1440, 1024, 820, 390])
 def test_palette_categories_stick_and_switch_without_losing_cards(browser, built, width):
-    d, _ = built
+    d, html = built
     with open_page(browser, d, width=width, height=844) as page:
         _open(page, '#tab=palettes')
-        total = page.locator('.pal-card').count()
+        total = 32
+        assert page.locator('.pal-card').count() == 6
+        cols = {1440: 4, 1024: 3, 820: 2, 390: 1}
+        assert page.locator('.pal-grid').evaluate("g=>getComputedStyle(g).gridTemplateColumns.split(' ').length") == cols[width]
+        assert page.locator('.pal-frame').first.evaluate("""b=>getComputedStyle(b).padding === '0px' &&
+            getComputedStyle(b.querySelector('img')).filter === 'none'""")
         groups = page.locator('#pal-categories [data-group]').evaluate_all('xs => xs.map(x => x.dataset.group)')
-        assert {'', '甜美', '自然', '东方'} <= set(groups) and len(groups) == len(set(groups))
+        assert groups == ['精选', '', '日常', '东方', '温柔力量', '自然', '甜美', '都市', '怀旧']
         for group in ['东方', '自然', '甜美']:
             button = page.locator(f'#pal-categories [data-group="{group}"]')
             button.focus()
@@ -1070,6 +1126,30 @@ def test_palette_categories_stick_and_switch_without_losing_cards(browser, built
             assert page.locator('#pal-nav').bounding_box()['y'] < 150
         page.locator('#pal-categories [data-group=""]').click()
         assert page.locator('.pal-card:visible').count() == total
+        page.evaluate("document.fonts.ready")
+        assert page.locator('.pal-card .pal-v .pal-seal').count() == 7
+        assert page.locator('.pal-card .pal-h').count() == 25
+        assert page.locator('.pal-card[data-p="neon"][data-paper="neon"] .pal-sign').evaluate(
+            "e=>getComputedStyle(e).color") == "rgb(230, 226, 216)"
+        assert page.locator('.pal-card').evaluate_all("""xs=>Object.fromEntries(xs.map(x=>[
+            x.dataset.p, Array.from(x.querySelectorAll('.pal-cols button span'), el => el.textContent)]))""") == {
+            p["id"]: [c["hex"] for c in p["colors"]] for p in _data(html)["pals"] if p["colors"]}
+        # 还原到 960 × 640 厚涂卡原坐标，检查落款、细线、组名与印章完全落在纸面留白内。
+        assert page.evaluate("""() => {
+          function inside(sel, x, y, right, bottom) {
+            const boxes = document.querySelectorAll(sel);
+            return boxes.length && Array.from(boxes).every(el => {
+              const r = el.getBoundingClientRect(), p = el.closest('.pal-art').getBoundingClientRect();
+              const sx = 960/p.width, sy = 640/p.height;
+              return (r.left-p.left)*sx>=x && (r.top-p.top)*sy>=y &&
+                (r.right-p.left)*sx<=right && (r.bottom-p.top)*sy<=bottom;
+            });
+          }
+          return inside('.pal-h b', 41, 39, 301, 108) && inside('.pal-h small,.pal-h i', 40, 100, 230, 168) &&
+            inside('.pal-v,.pal-v b,.pal-v i,.pal-v .pal-seal', 845, 30, 940, 452) &&
+            [...document.querySelectorAll('.pal-story,.pal-cols button,.pal-body .btn')].every(e=>
+              !getComputedStyle(e).fontFamily.includes('Palette Brush') && e.scrollWidth <= e.clientWidth+1);
+        }""")
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
 
 
@@ -1084,21 +1164,24 @@ def test_palette_real_shots_page_is_consumed(browser, built):
     named = [p for p in meta["pals"] if p["colors"] and p["id"] not in ("orig", "brand")]
     with open_page(browser, d) as page:
         _open(page, "#tab=palettes")
+        page.click('#pal-categories [data-group=""]')
         assert page.locator(".pal-card").count() == len(named)
         for pid, v in with_shots.items():
             assert page.locator(f'.pal-card[data-p="{pid}"] .pal-shot').count() == len(v), pid
         pid, v = next(iter(with_shots.items()))
+        page.click(f'.pal-card[data-p="{pid}"] summary')
         page.click(f'.pal-card[data-p="{pid}"] .pal-shot >> nth=0')
         page.wait_for_selector("#dlg[open]")
         style = next(c for c in meta["cands"] if c["id"] == v[0]["code"])
         assert page.inner_text("#dlg-title") == style["name"]
-        assert page.input_value("#dlg-palette") == ("orig" if style["recolor"] == "locked" else pid)
+        assert page.input_value("#dlg-palette") == ("orig" if style["recolor"] != "free" else pid)
         page.click("#dlg-close")
         page.click(f'[data-usepal="{pid}"]')
         assert page.get_attribute(f'[data-usepal="{pid}"]', "aria-pressed") == "true"
         assert page.get_attribute(f'#lib-palettes .chip[data-pal="{pid}"]', "aria-pressed") == "true"
         assert page.locator('#pal-jump, #pal-entry').count() == 0
-        assert page.inner_text("#palettes-title") == "色系图鉴"
+        assert page.locator("#library").is_visible()
+        assert page.text_content("#palettes-title") == "色系馆"
         page.evaluate("window.scrollTo(0, document.getElementById('library').offsetTop)")
         page.click("#nav-pal")  # 唯一入口保留在全局导航
         page.wait_for_function("Math.abs(document.getElementById('palettes').getBoundingClientRect().top) < innerHeight / 2", timeout=5000)
@@ -1178,6 +1261,7 @@ def test_library_motion_badges_follow_scene_and_respect_reduced_motion(browser, 
             page.wait_for_function(f"document.getElementById('lib-grid').dataset.scene === '{sid}'")
             assert page.evaluate(_MOTION_CARDS) == [], sid
         featured = [m for m in doc["items"] if m.get("placement", "featured") == "featured"]
+        page.click('.nav-links [data-view="motion"]')
         assert page.locator("#motion-showcase [role='tab']").count() == 1
         assert page.locator("#motion-selected .motion-card").count() == len(featured)
         assert not page.locator("#motion-showcase .motion-brand").evaluate("e => e.open")
@@ -1188,6 +1272,7 @@ def test_library_motion_badges_follow_scene_and_respect_reduced_motion(browser, 
         assert page.locator("#motion-selected .motion-caption h3").first.inner_text() == featured[0]["title"]
         assert page.locator("#motion-selected video").count() == len(featured)
         assert old_video.evaluate("v => [v.isConnected, v.getAttribute('src')]") == [False, None]
+        page.click('.nav-links [data-view="motion"]')
         assert page.locator("#motion-showcase [role='tab'][aria-selected='true']").inner_text() == f"全部 {len(featured)}"
     with open_page(browser, d, reduced_motion="reduce") as page:
         page.route("**/motion-data.json", lambda route: route.fulfill(json=doc))
@@ -1198,6 +1283,7 @@ def test_library_motion_badges_follow_scene_and_respect_reduced_motion(browser, 
         li.locator(".style-card").hover()
         page.wait_for_timeout(600)
         assert li.evaluate("l => [l.querySelector('video').getAttribute('src'), getComputedStyle(l.querySelector('.motion-badge')).display]") == [None, "none"]
+        page.click('.nav-links [data-view="motion"]')
         page.locator("#motion-showcase").scroll_into_view_if_needed()
         assert page.eval_on_selector_all("#motion-showcase video", "v => v.every(e => !e.getAttribute('src'))")
         assert page.locator("#motion-showcase .motion-toggle").first.inner_text() == "播放动态"
@@ -1901,3 +1987,80 @@ def test_poster_cards_use_named_poster_samples_when_style_has_no_plain_pst(brows
             assert mine and all(f"{code}-pst-" in s for s in mine), (code, mine)
         trial = [s for s in srcs if "C102-pst-bali" in s or "C102-pst-istanbul" in s]
         assert not trial, trial   # 试验样张不当卡片封面
+
+def test_all_picker_codes_and_oklch_match_python(browser, built):
+    from stylebook import palette as PL
+    from stylebook import selection
+
+    d, html = built
+    # Expose the actual closures only in a private browser response.
+    body = html.read_text(encoding="utf-8").replace("    DATA = d;", """    DATA = d;
+    window.probe = function () {
+      var results = [], adjustments = [];
+      var named = palettes.filter(function(p) { return !!p.swatch; });
+      styles.forEach(function(st) {
+        named.concat([paletteById.brand]).forEach(function(p) {
+          libState.palette = p.id; libState.hex = p.id === 'brand' ? ['A1B2C3', '112233'] : [];
+          libState.light = -1; libState.sat = 1;
+          results.push([st.id, p.id, applyCode(st, st.uses[0] || firstScene)]);
+        });
+      });
+      for (var light = -1; light <= 1; light++) {
+        for (var sat = -1; sat <= 1; sat++) {
+          named.forEach(function(p) { p.colors.forEach(function(c) {
+            adjustments.push([c.hex, light, sat, adjustedHex(c.hex, light, sat)]);
+          }); });
+        }
+      }
+      return [results, adjustments];
+    };""", 1)
+    with open_page(browser, d) as page:
+        page.route("**/tools/image", lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=body))
+        _open(page)
+        rows, adjustments = page.evaluate("probe()")
+    assert len(rows) == 86 * 33
+    styles = {c["id"]: c["recolor"] for c in _data(html)["cands"]}
+    assert {k for k, v in styles.items() if v == "lightness_only"} == {"C32", "C56", "C85", "C92", "C93"}
+    assert list(styles.values()).count("locked") == 8
+    for style, family, code in rows:
+        sel = selection.normalize(code)
+        assert sel["style"]["code"] == style
+        assert sel["palette"]["family"] == (family if styles[style] == "free" else "orig"), code
+    assert len(adjustments) == 159 * 9
+    for color, light, sat, actual in adjustments:
+        assert actual == PL.adjust(color, light, sat)
+
+
+def test_gallery_lightbox_clipboard_fixed_card_and_disabled_controls(browser, built):
+    d, html = built
+    with open_page(browser, d) as page:
+        _open(page, "#tab=palettes")
+        tile = page.locator('.pal-card[data-p="inkpaper"]')
+        tile.locator(".pal-frame").click()
+        assert page.locator("#pal-zoom[open] img").is_visible()
+        page.keyboard.press("Escape")
+        tile.locator(".pal-cols button").first.click()
+        page.wait_for_function("async () => (await navigator.clipboard.readText()) === '#254174'")
+        tile.locator("[data-usepal]").click()
+        assert "已选「深蓝纸白」。画风图仍是原色，出图时换色。" in page.inner_text("#lib-choice")
+        assert page.locator("#lib-choice img").is_visible()
+        _open(page, "#s=C31&p=inkpaper")
+        frame = page.locator("#dlg-cmp .pal-frame img")
+        frame.scroll_into_view_if_needed()
+        page.wait_for_function("document.querySelector('#dlg-cmp img').naturalWidth > 0")
+        base = frame.get_attribute("data-src")
+        dot = page.locator("#dlg-cmp .pal-cols button").first
+        assert dot.inner_text() == "#254174"
+        page.click('#dlg-light button[data-v="1"]')
+        assert frame.get_attribute("data-src") == base and dot.inner_text() != "#254174"
+        assert "以色点为准" in page.inner_text("#dlg-cmp")
+        for row in _data(html)["cands"]:
+            if row["recolor"] == "free":
+                continue
+            _open(page, "#s=" + row["id"] + "&p=inkpaper")
+            assert page.input_value("#dlg-palette") == "orig"
+            assert page.locator("#dlg-tune, #dlg-cmp, #dlg-brand").evaluate_all("xs => xs.every(x => x.hidden)")
+            assert page.locator("#dlg-cmp img").count() == 0
+            assert page.locator('#dlg-pal [data-detail-pal]:not([data-detail-pal="orig"])').evaluate_all("xs => xs.every(x => x.disabled)")
+            if row["recolor"] == "lightness_only":
+                assert "这个画风不换色，想亮些或暗些可直接告诉 AI" in page.inner_text("#dlg-recolor")

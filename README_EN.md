@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://sanshengai.top/tools/image/">
-    <img src="./assets/readme/gallery-entry.webp" width="100%" alt="Open the visual gallery: browse 86 styles and 22 named palettes, with real pencil, screen-print, ink and woodblock examples">
+    <img src="./assets/readme/gallery-entry.webp" width="100%" alt="Open the visual gallery: browse 86 styles and 32 named palettes, with real pencil, screen-print, ink and woodblock examples">
   </a>
 </p>
 
@@ -16,7 +16,7 @@
 
 <p align="center"><a href="#start-in-three-steps">Install and try</a> · <a href="#see-the-outputs">Still examples</a> · <a href="#let-a-paragraph-explain-itself-in-motion">Motion demo</a> · <a href="./CHANGELOG.md">Changelog</a></p>
 
-> Public beta: 86 styles can be browsed and 22 named palettes selected. Eight styles, C91–C98, currently pass formal admission. Browsing, prompt compilation, and validation for an actual use are different states. See [capability boundaries](#current-capabilities-and-boundaries).
+> Public beta: 86 styles can be browsed and 32 named palettes selected. Eight styles, C91–C98, currently pass formal admission. Browsing, prompt compilation, and validation for an actual use are different states. See [capability boundaries](#current-capabilities-and-boundaries).
 
 <!-- PROMO_VIDEO:START -->
 <!-- Reserved for the promotional film: insert its heading, real poster and playback link between these markers when ready. Keep hidden until then. -->
@@ -31,6 +31,8 @@
 
 ## See the outputs
 
+[Browse the palette gallery](https://sanshengai.top/tools/image/#tab=palettes) for 32 palettes across seven groups. Enlarge a paint card or click a dot to copy its HEX value. The [brush lettering](./ASSET_PROVENANCE.md#palette-postcard-lettering) is embedded for offline viewing. Style samples retain their original colours. The chosen palette applies at generation time.
+
 ### Article illustrations and visual explanations
 
 A character scene can carry a narrative; steps and relationships can explain a method. The content determines the structure.
@@ -39,6 +41,8 @@ A character scene can carry a narrative; steps and relationships can explain a m
   <a href="https://sanshengai.top/tools/image/#u=wxillus&s=C01"><img src="./assets/readme/article-story.webp" width="49%" alt="C01 warm hand-painted animation: a grandmother and child making dumplings"></a>
   <a href="https://sanshengai.top/tools/image/#u=info&s=C32"><img src="./assets/readme/article-explainer.webp" width="49%" alt="C32 aged-paper technical briefing: a Pomodoro technique infographic"></a>
 </p>
+
+[Full-size illustration](./assets/C01-story-sample.webp) · [Full-size infographic](./assets/C32-infographic-sample.webp)
 
 <sub>Left: C01 Warm Hand-painted Animation. Right: C32 Aged-paper Technical Briefing. Both are actual generated single-image examples.</sub>
 

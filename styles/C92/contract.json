@@ -44,7 +44,7 @@
     ]
   },
   "palette": {
-    "recolor": "free"
+    "recolor": "lightness_only"
   },
   "qa": {
     "must_see": [

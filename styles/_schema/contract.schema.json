@@ -351,6 +351,19 @@
             }
           },
           "description": "地域媒材皮肤：按地区替换材质、纹样与字体语汇；清单用 region_skin 选择"
+        },
+        "positive_recolor": {
+          "type": "string",
+          "minLength": 40,
+          "description": "显式选择命名色系或品牌色时使用的锁定配方"
+        },
+        "role_styles_recolor": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 20
+          },
+          "description": "显式选择命名色系或品牌色时使用的文字角色样式，角色须已声明"
         }
       }
     },

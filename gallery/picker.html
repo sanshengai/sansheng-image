@@ -232,7 +232,11 @@ dialog::backdrop { background: rgba(2, 4, 8, .8); }
   .slide, .thumb img, .btn, .scene-card .thumb { transition: none; }
 }
 
-.dlg-media {min-width:0}
+.dlg-media { min-width: 0; }
+@media (min-width: 901px) {
+  .dlg-media { position: sticky; top: 24px; align-self: start; }
+  .dlg-main { max-height: 55vh; margin: auto; }
+}
 .dlg-text {overflow-wrap:anywhere}
 @media(max-width:640px){.feat-grid .style-card{display:block}.feat-grid .thumb{aspect-ratio:1/1}.feat-grid .sc-name{margin-top:12px}}
 
@@ -303,27 +307,17 @@ dialog::backdrop { background: rgba(2, 4, 8, .8); }
 .dlg-saved { margin-top: 8px; min-height: 1.5em; font-size: 13px; color: var(--green); }
 .dlg-how { margin-top: 4px; font-size: 13px; color: var(--mut); }
 
-/* 换色对比卡（页面数据带 palCompare 时出现） */
+/* 静态厚涂样本与实时色点分开显示 */
 .cmp { margin-top: 12px; }
-.cmp-stage {
-  position: relative; width: min(100%, calc(320px * var(--r, 1))); aspect-ratio: var(--r, 1);
-  border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #070B11;
-  --x: 50%; --br: 1; --sa: 1; touch-action: pan-y;
-}
-.cmp-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.cmp-b { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--x)); }
-.cmp-b img { filter: brightness(var(--br)) saturate(var(--sa)); }
-.cmp-ph { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; }
-.cmp-ph .stripes { position: absolute; inset: 0; display: flex; opacity: .85; }
-.cmp-ph .stripes i { flex: 1; }
-.cmp-ph p { position: relative; padding: 8px 12px 8px calc(var(--x) + 12px); background: rgba(5, 8, 13, .8); color: var(--strong); font-size: 13px; text-align: center; }
-.cmp-lab { position: absolute; top: 8px; padding: 1px 9px; font-size: 12px; font-weight: 600; color: var(--strong); background: rgba(5, 8, 13, .8); border-radius: 5px; pointer-events: none; max-width: 48%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cmp-lab.l { left: 8px; }
-.cmp-lab.r { right: 8px; }
-.cmp-line { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: #fff; pointer-events: none; }
-.cmp-line::after { content: ""; position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; margin: -14px; border-radius: 50%; background: #fff; border: 2px solid var(--green); }
-.cmp-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
-.cmp-stage:has(.cmp-range:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
+.cmp .pal-frame { max-width: 330px; }
+.pal-frame { display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in; border-radius: 6px; }
+.pal-frame:hover, .pal-frame:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+#pal-zoom { position: fixed; margin: auto; padding: 10px; width: min(94vw, 112vh, 1200px); background: #1F2925; color: var(--fg); border: 1px solid var(--line); border-radius: 12px; }
+#pal-zoom::backdrop { background: rgba(5,10,8,.90); }
+#pal-zoom .pal-art { border-radius: 6px; }
+#pal-zoom header { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 10px; }
+.lib-choice { display: flex; align-items: center; gap: 12px; padding: 8px 0; font-size: 14px; color: var(--fg); }
+.lib-choice img { width: 60px; aspect-ratio: 3 / 2; border-radius: 5px; }
 .cmp-brand-bar { display: flex; height: 48px; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .cmp-brand-bar i { flex: 1; display: block; }
 .cmp-note { margin-top: 6px; font-size: 13px; color: var(--mut); }
@@ -346,30 +340,32 @@ dialog::backdrop { background: rgba(2, 4, 8, .8); }
   .tray-item img { width: 52px; height: 52px; }
 }
 
-/* 色系真图页：每个色系用它真实画出的人物、静物、信息图各一张（使用页面共用色块、字体与边线） */
-.pal-groups { margin-top: 32px; display: grid; gap: 44px; }
-.pal-nav { position: sticky; top: var(--nav-h); z-index: 20; margin-top: 24px; padding: 12px 0; border-block: 1px solid var(--line); background: rgba(15,21,19,.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+/* 色系馆。题签字体与暖纸装帧随看板共用的同站样式表分发。 */
+#palettes { padding-top: clamp(22px, 3vw, 44px); }
+#palettes .wrap { max-width: 1380px; width: calc(100% - 40px); }
+.pal-groups { margin-top: 24px; display: grid; gap: 56px; }
+.pal-nav { position: sticky; top: var(--nav-h); z-index: 20; margin-top: 18px; padding: 12px 0; border-block: 1px solid var(--line); background: rgba(15,21,19,.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .pal-nav .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 3px; }
 .pal-nav .chip { flex: none; }
 .pal-group-title { font: 700 24px/1.4 var(--serif); color: var(--strong); }
 .pal-group-en { margin-left: 10px; font: 13px/1.4 var(--sans); color: var(--mut); }
-.pal-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; }
-.pal-card { min-width: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #0A1017; }
-.pal-bar { display: flex; height: 44px; }
-.pal-bar i { flex: 1; display: block; }
+.pal-grid { margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; }
+.pal-card { min-width: 0; border-radius: 6px; overflow: hidden; height: 100%; display: flex; flex-direction: column; }
+.pal-card details { margin-top: 10px; border-top: 1px solid color-mix(in srgb,currentColor 22%,transparent); padding-top: 8px; }
+.pal-card summary { cursor: pointer; font-size: 14px; }
+.pal-card summary:hover { text-decoration: underline; }
 .pal-shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 12px 0; }
 .pal-shot { min-width: 0; padding: 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 .pal-shot .thumb { aspect-ratio: 3 / 4; }
 .pal-shot:hover .thumb { outline: 1px solid var(--line-2); }
-.pal-shot-cap { display: block; margin-top: 4px; font-size: 12px; line-height: 1.45; color: var(--mut); overflow-wrap: anywhere; }
-.pal-body { padding: 14px 14px 16px; }
-.pal-name { font: 700 20px/1.4 var(--serif); color: var(--strong); }
-.pal-en { font: 13px/1.4 var(--sans); color: var(--green); }
-.pal-story { margin-top: 8px; font-size: 14px; line-height: 1.65; color: var(--fg); }
-.pal-cols { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--mut); }
-.pal-cols span { display: inline-flex; align-items: center; gap: 6px; }
-.pal-cols i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid var(--line-2); }
-.pal-act { margin-top: 12px; }
+.pal-shot-cap { display: block; margin-top: 4px; font-size: 12px; line-height: 1.45; color: inherit; overflow-wrap: anywhere; }
+.pal-body { padding: 4px 5% 16px; flex: 1; display: flex; flex-direction: column; }
+.pal-story { margin: 0; font: 16px/1.55 "Kaiti SC", "KaiTi", var(--sans); text-wrap: pretty; }
+.pal-cols { margin: 12px 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.pal-cols button { flex: 1 1 50px; padding: 6px 0; display: grid; gap: 6px; justify-items: center; font: 11px/1.4 monospace; color: var(--mut); background: transparent; border: 0; border-radius: 6px; cursor: copy; }
+.pal-cols button:hover { color: var(--strong); background: rgba(238,232,220,.06); }
+.pal-cols i { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(238,232,220,.3); }
+@media (min-width: 1320px) { .pal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .pal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .pal-grid { grid-template-columns: minmax(0, 1fr); } }
 
@@ -479,6 +475,10 @@ body::before {                     /* 极淡的纸纹网格，只给底色一点
 .product-version:hover { color: var(--strong); border-color: var(--green); }
 .nav-links { margin-left: auto; display: flex; gap: 4px; }
 .nav-links a { padding: 6px 12px; font-size: 14px; color: var(--fg); text-decoration: none; border-radius: 999px; }
+main[data-view="library"] > section:not(#library),
+main[data-view="palettes"] > section:not(#palettes),
+main[data-view="motion"] > section:not(#motion-showcase) { display: none; }
+.nav-links a[aria-current="page"] { background: rgba(144,193,168,.12); color: var(--green); }
 .nav-links a:hover { color: var(--strong); background: rgba(238,232,220,.06); }
 .nav-act { display: flex; align-items: center; gap: 10px; flex: none; }
 .nav-act .btn { min-height: 36px; padding: 4px 14px; font-size: 13px; }
@@ -528,7 +528,7 @@ body::before {                     /* 极淡的纸纹网格，只给底色一点
 .slide.is-active { opacity: 1; }
 .slide .amb:not([src]) { display: none; }
 /* 每张作品按原比例挂在画框里，背后是它自己放大虚化后的暗色光晕，宽图、方图、竖图放在一起都成立 */
-.slide .amb { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(30px) saturate(1.4) brightness(.62); }
+.slide .amb { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(30px) saturate(1.4); opacity: .62; }
 .slide .art {
   position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%);
   max-width: 94%; max-height: 80%; width: auto; height: auto; aspect-ratio: var(--r, 1.5);
@@ -600,11 +600,11 @@ body::before {                     /* 极淡的纸纹网格，只给底色一点
 /* 弹窗 */
 dialog { background: var(--panel); border-radius: 18px; border-color: var(--line-2); }
 dialog::backdrop { background: rgba(6, 10, 9, .78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
-.dlg-main, .cmp-stage, .tray-item, .pal-card { border-radius: 12px; }
+.dlg-main, .tray-item { border-radius: 12px; }
 .dlg-main { background: #0B100E; }
 .copy-line { border-radius: 12px; background: #0B100E; }
 .dlg-h { letter-spacing: .02em; }
-.pal-card { background: var(--panel); }
+
 
 /* 共建 */
 .cobuild { position: relative; z-index: 1; padding: 96px 0 72px; }
@@ -661,7 +661,9 @@ dialog::backdrop { background: rgba(6, 10, 9, .78); backdrop-filter: blur(4px); 
 }
 
 @media (max-width: 1080px) {
-  .nav-links { display: none; }
+  .topnav-in { padding-bottom: 40px; }
+  .nav-links { display: flex; position: absolute; bottom: 4px; left: 0; width: 100%; justify-content: center; }
+  :root { --nav-h: 104px; }
   .nav-act { margin-left: auto; }
 }
 @media (max-width: 900px) {
@@ -674,7 +676,7 @@ dialog::backdrop { background: rgba(6, 10, 9, .78); backdrop-filter: blur(4px); 
   .cobuild-act { justify-content: flex-start; }
 }
 @media (max-width: 640px) {
-  :root { --nav-h: 56px; }
+  :root { --nav-h: 96px; }
   .wrap { width: calc(100% - 32px); }
   .topnav-in { gap: 8px; }
   .brand-logo { height: 28px; }
@@ -941,9 +943,9 @@ body::before {
       <button class="product-version" id="product-version" type="button" aria-haspopup="dialog" aria-controls="release-dialog" aria-label="查看版本与更新日志" hidden></button>
     </div>
     <div class="nav-links">
-      <a href="#library">画风库</a>
-      <a href="#motion-showcase">动态版</a>
-      <a href="#palettes" id="nav-pal">色系图鉴</a>
+      <a href="#library" data-view="library">画风库</a>
+      <a href="#tab=palettes" data-view="palettes" id="nav-pal">色系馆</a>
+      <a href="#motion-showcase" data-view="motion">动态版</a>
       <a href="/tools/image/feedback/">反馈</a>
     </div>
     <div class="nav-act">
@@ -1032,7 +1034,7 @@ body::before {
   </div>
 </section>
 
-<main>
+<main data-view="library">
   <section class="sec lib" id="library" aria-labelledby="lib-title">
     <div class="wrap lib-head">
       <h2 class="sec-title" id="lib-title" tabindex="-1">画风库</h2>
@@ -1059,6 +1061,7 @@ body::before {
             <button class="btn btn-small" id="tray-btn" type="button" aria-haspopup="dialog">我的默认 <span class="badge" id="tray-n">0</span></button>
           </div>
         </div>
+        <div class="lib-choice" id="lib-choice" role="status" hidden></div>
         <div class="lib-row" id="lib-tax-row" hidden>
           <span class="lib-label" id="lib-tax-label">分类</span>
           <div class="lib-tax" role="group" aria-labelledby="lib-tax-label">
@@ -1081,8 +1084,8 @@ body::before {
 
   <section class="sec" id="palettes" aria-labelledby="palettes-title" hidden>
     <div class="wrap">
-      <h2 class="sec-title" id="palettes-title" tabindex="-1">色系图鉴</h2>
-      <p class="sec-sub">用山水、花卉、器物和信息图看配色：主色、点缀与留白一起考虑。点图查看画风，点「用这个色系」应用到之后的出图。</p>
+      <h2 class="sec-title" id="palettes-title" tabindex="-1">色系馆</h2>
+      <p class="sec-sub">点开厚涂卡看配色，点色点复制 HEX。选好色系，再去画风库挑画法。</p>
     </div>
     <div class="pal-nav" id="pal-nav"><div class="wrap chips" id="pal-categories" role="group" aria-label="按色系类别浏览"></div></div>
     <div class="wrap">
@@ -1090,6 +1093,10 @@ body::before {
     </div>
   </section>
 </main>
+<dialog id="pal-zoom" aria-labelledby="pal-zoom-name">
+  <header><strong id="pal-zoom-name"></strong><button type="button" class="btn btn-small">关闭</button></header>
+  <div id="pal-zoom-art"></div>
+</dialog>
 
 <section class="cobuild" id="feedback" aria-labelledby="cobuild-title">
   <div class="wrap cobuild-in">
@@ -1238,6 +1245,7 @@ body::before {
   'use strict';
 
   /* ---------- 接入配置：资产根只在 body[data-asset-root] 里取值，数据只来自内嵌的 #page-data ---------- */
+  if (location.protocol === 'file:') document.querySelector('link[rel="stylesheet"]').href = 'motion.css';
   var BODY_DATA = document.body.dataset || {};
   /* 不带结尾斜杠（/tools/image）打开时相对路径会落到 /tools/img/，所以资产根按当前页面所在目录补全 */
   var BASE = (function () {
@@ -1261,8 +1269,8 @@ body::before {
   var SLIDE_MS = 4200;
   var FALLBACK_KEYS = ['cv', 's1', 'wxi', 'xhs', 'au', 'inf', 'ppt', 'bd', 's3'];
   var MINE_KEY = 'sb-mine';                                 // 与现役 picker 同名，已有「我的默认」继续可用
-  var GROUP_ORDER = ['甜美', '自然', '东方', '都市', '怀旧', '温柔力量'];
-  var GROUP_EN = { '甜美': 'Sweet', '自然': 'Natural', '东方': 'Oriental', '都市': 'Urban', '怀旧': 'Nostalgic', '温柔力量': 'Gentle Strength' };
+  var GROUP_ORDER = ['日常', '东方', '温柔力量', '自然', '甜美', '都市', '怀旧'];
+  var GROUP_EN = { '日常': 'Daily', '甜美': 'Sweet', '自然': 'Natural', '东方': 'Oriental', '都市': 'Urban', '怀旧': 'Nostalgic', '温柔力量': 'Gentle Strength' };
   var SHOT_NAME = { p: '人物', o: '静物', i: '信息图' };
 
   /* 以下三组常量与现役 picker.html / build.py 一致；页面数据里带同名字段（kinds / labels）时以数据为准 */
@@ -1291,7 +1299,7 @@ body::before {
     : function (cb) { return setTimeout(function () { cb({ timeRemaining: function () { return 0; }, didTimeout: true }); }, 200); };
 
   var DATA = null, styles = [], styleById = {}, sceneList = [], sceneById = {}, palettes = [], paletteById = {};
-  var kinds = KINDS_DEFAULT, kindLabels = LABELS_DEFAULT, palCompare = {}, palShots = {}, ratios = {}, prov = {}, firstScene = '';
+  var kinds = KINDS_DEFAULT, kindLabels = LABELS_DEFAULT, palShots = {}, ratios = {}, prov = {}, firstScene = '';
   var formatMeta = {}, posterLayouts = [], posterLayoutById = {}, posterInfo = {}, posterKinds = {};   // 海报与尺寸数据；旧数据没有这些字段时整块不出现
   var libState = { scene: 'wxcover', palette: 'orig', light: 0, sat: 0, hex: [], q: '', region: '', era: '', dynasty: '', family: '' };
   /* 地域 / 时代 / 朝代 / 风格分类：选项只取页面数据 taxonomy 词表里确有画风的值；空值＝全部，各维度取交集 */
@@ -1409,13 +1417,13 @@ body::before {
 
   /* ---------- 色系状态与风格码（规则镜像现役 picker.applyCode / stylecode.StyleCode.format） ---------- */
   function eff(st) {
-    var locked = st.recolor === 'locked';
+    var locked = st.recolor !== 'free';
     var pal = locked ? 'orig' : libState.palette;
     var plain = pal === 'orig' || pal === 'brand';
     return {
       pal: pal,
       light: plain ? 0 : libState.light,
-      sat: (plain || st.recolor === 'lightness_only') ? 0 : libState.sat,
+      sat: plain ? 0 : libState.sat,
       hex: pal === 'brand' ? libState.hex : []
     };
   }
@@ -1709,7 +1717,7 @@ body::before {
         var hgt = Math.round(w / ratio);
         var el = h('div', { class: 'float float-' + layer + (Math.random() < .3 ? ' film' : '') });
         el.style.width = w + 'px'; el.style.height = hgt + 'px';
-        el.style.filter = (L.b ? 'blur(' + L.b + 'px) ' : '') + 'saturate(' + L.sat + ') brightness(' + L.br + ')';
+        el.style.filter = (L.b ? 'blur(' + L.b + 'px) ' : '') + 'saturate(' + L.sat + ')';
         var media, item;
         if (useVid) {
           var mv = vids.shift(); videosLeft--;
@@ -1724,7 +1732,7 @@ body::before {
         el.appendChild(media);
         var v = rand(L.v[0], L.v[1]);
         item = {
-          el: el, media: media, video: useVid ? media : null, w: w, hgt: hgt, base: L.a * rand(.8, 1.15), v: v, k: L.k * rand(.8, 1.2), loaded: false, vis: 0, fl: L.fl,
+          el: el, media: media, video: useVid ? media : null, w: w, hgt: hgt, base: L.a * L.br * rand(.8, 1.15), v: v, k: L.k * rand(.8, 1.2), loaded: false, vis: 0, fl: L.fl,
           x0: rand(-w * .3, Math.max(VW - w * .7, 1)), y0: rand(0, VH + hgt),
           tilt: rand(1.5, 5.5) * (Math.random() < .5 ? -1 : 1), tilt0: rand(-4, 4), amp: rand(8, 34) * sc,
           period: rand(28, 70), phase: rand(0, 6.28), lastOp: -1
@@ -2064,7 +2072,7 @@ body::before {
   function cardRatio(key) { return Number(ratios[baseKind(key)] || ratios[key]) || 1; }
   /* 默认一排推荐；收起时优先保留当前选项，隐藏项不进入键盘焦点序列。 */
   var palExpanded = false;
-  var PAL_RECOMMENDED = ['orig', 'macaron', 'morandi', 'ocean', 'qinglv', 'mono'];
+  var PAL_RECOMMENDED = ['orig', 'inkpaper', 'zhuying', 'bianshui', 'macaron', 'morandi', 'ocean'];
   function syncPalFold() {
     var box = $('#lib-palettes'), more = $('#pal-more');
     if (!box || !more) return;
@@ -2181,35 +2189,73 @@ body::before {
     applyFilter();
   }
 
-  /* ---------- 色系真图页：palShots 的消费者（只展示已审选片，点图查看对应画风） ---------- */
+  /* ---------- 色系馆。每张卡只建一次，精选和分组共用同一节点。 ---------- */
   function renderPalettes() {
     var sec = $('#palettes'), box = $('#pal-groups'), cats = $('#pal-categories');
-    var named = palettes.filter(function (p) { return p.id !== 'orig' && p.id !== 'brand' && p.colors && p.colors.length; });
-    if (!named.length) { sec.hidden = true; return; }
+    var named = palettes.filter(function (p) { return p.swatch; });
+    if (!named.length) return;
     sec.hidden = false;
-    var groups = GROUP_ORDER.slice();
-    named.forEach(function (p) { var g = p.group || '其他'; if (groups.indexOf(g) === -1) groups.push(g); });
-    function chooseGroup(group) {
-      cats.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.group === group ? 'true' : 'false'); });
-      box.querySelectorAll('.pal-group').forEach(function (el) { el.hidden = !!group && el.dataset.group !== group; });
-      var nav = $('#pal-nav');
-      window.scrollTo({ top: box.getBoundingClientRect().top + window.scrollY - $('#topnav').offsetHeight - nav.offsetHeight - 20, behavior: 'instant' });
+    var cards = {};
+    named.forEach(function (p) { cards[p.id] = h('li', null, [palCard(p)]); });
+    function groupRow(name, en, list) {
+      var title = h('h3', { class: 'pal-group-title', text: name }, [
+        h('span', { class: 'pal-group-en', text: en + ' · ' + list.length + ' 种' })
+      ]);
+      var grid = h('ul', { class: 'pal-grid' }, list.map(function (p) { return cards[p.id]; }));
+      box.appendChild(h('div', { class: 'pal-group', 'data-group': name }, [title, grid]));
     }
-    function groupButton(group, label) {
-      var btn = h('button', { class: 'chip', type: 'button', 'data-group': group, 'aria-pressed': group ? 'false' : 'true', text: label });
-      btn.addEventListener('click', function () { chooseGroup(group); }); cats.appendChild(btn);
+    function choose(group, jump) {
+      cats.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.group === group)); });
+      box.textContent = '';
+      if (group === '精选') {
+        groupRow(group, 'Featured', PAL_RECOMMENDED.slice(1).map(function (id) { return paletteById[id]; }).filter(Boolean));
+      } else {
+        GROUP_ORDER.forEach(function (g) {
+          if (!group || g === group) groupRow(g, GROUP_EN[g], named.filter(function (p) { return p.group === g; }));
+        });
+      }
+      syncUseButtons();
+      if (jump) $('#pal-nav').scrollIntoView({ behavior: 'instant', block: 'start' });
     }
-    groupButton('', '全部色系');
-    groups.forEach(function (g) {
-      var list = named.filter(function (p) { return (p.group || '其他') === g; });
-      if (!list.length) return;
-      groupButton(g, g);
-      var title = h('h3', { class: 'pal-group-title', text: g }, GROUP_EN[g] ? [h('span', { class: 'pal-group-en', text: GROUP_EN[g] + ' · ' + list.length + ' 种' })] : [h('span', { class: 'pal-group-en', text: list.length + ' 种' })]);
-      var grid = h('ul', { class: 'pal-grid' });
-      list.forEach(function (p) { grid.appendChild(h('li', null, [palCard(p)])); });
-      box.appendChild(h('div', { class: 'pal-group', 'data-group': g }, [title, grid]));
+    ['精选', ''].concat(GROUP_ORDER).forEach(function (g) {
+      cats.appendChild(h('button', { class: 'chip', type: 'button', 'data-group': g, text: g || '全部 ' + named.length + ' 套',
+        onclick: function () { choose(g, true); } }));
     });
+    choose('精选', false);
   }
+
+  function postcardArt(p, zoomed) {
+    var vertical = p.group === '东方', label = p.name + '厚涂色卡', src = assetUrl(p.swatch);
+    var seal = p.id === 'qinglv' ? '青' : p.id === 'zhusha' ? '朱' : '宋';
+    var tag = h('span', { class: 'pal-sign ' + (vertical ? 'pal-v' : 'pal-h'), 'aria-hidden': 'true' }, [
+      h('b', { text: p.name }), h('i'), vertical ? h('span', { class: 'pal-seal', text: seal }) : h('small', { text: p.group })
+    ]);
+    return h('span', { class: 'pal-art', 'data-paper': p.paper }, [
+      zoomed ? h('img', { src: src, alt: label }) : lazyImg(src, label), tag
+    ]);
+  }
+  function palFrame(p) {
+    return h('button', { class: 'pal-frame', type: 'button', 'aria-label': '放大' + p.name + '厚涂色卡', 'aria-haspopup': 'dialog',
+      onclick: function () {
+        $('#pal-zoom-name').textContent = p.name + ' · ' + p.group;
+        $('#pal-zoom-art').replaceChildren(postcardArt(p, true));
+        $('#pal-zoom').showModal();
+      }
+    }, [postcardArt(p, false)]);
+  }
+  $('#pal-zoom button').addEventListener('click', function () { $('#pal-zoom').close(); });
+  $('#pal-zoom').addEventListener('click', function (ev) { if (ev.target === this) this.close(); });
+
+  function palDots(p, light, sat) {
+    return h('div', { class: 'pal-cols' }, p.colors.map(function (c) {
+      var hex = adjustedHex(c.hex, light, sat), label = h('span', { text: hex });
+      var b = h('button', { type: 'button', title: '复制 ' + hex, 'aria-label': '复制 ' + hex,
+        onclick: function () { copyToClipboard(hex, label, '已复制'); }
+      }, [swatch(hex), label]);
+      return b;
+    }));
+  }
+
   function palCard(p) {
     var shots = (palShots[p.id] || []).filter(function (x) { return styleById[x.code]; });
     var shotKids = shots.map(function (x) {
@@ -2221,28 +2267,45 @@ body::before {
       b.addEventListener('click', function () { selectPalette(p.id); openDetail(st, b); });
       return b;
     });
-    var use = h('button', { class: 'btn btn-small', type: 'button', 'data-usepal': p.id, 'aria-pressed': 'false', text: '用这个色系' });
-    use.addEventListener('click', function () {
-      selectPalette(p.id);
-      announce('已选用「' + p.name + '」，点开任意画风就能看换色效果');
+    var use = h('button', { class: 'btn btn-small', type: 'button', 'data-usepal': p.id, text: '用这个色系',
+      onclick: function () { selectPalette(p.id); changeView('library', true); }
     });
-    return h('div', { class: 'pal-card', 'data-p': p.id }, [
-      h('div', { class: 'pal-bar' }, p.colors.map(function (c) { return swatch(c.hex); })),
-      shotKids.length ? h('div', { class: 'pal-shots' }, shotKids) : null,
+    return h('article', { class: 'pal-card', 'data-p': p.id, 'data-paper': p.paper }, [
+      palFrame(p),
       h('div', { class: 'pal-body' }, [
-        h('p', { class: 'pal-name', text: p.name }),
-        p.en ? h('p', { class: 'pal-en', text: p.en }) : null,
-        p.story ? h('p', { class: 'pal-story', text: p.story }) : null,
-        h('p', { class: 'pal-cols' }, p.colors.map(function (c) { return h('span', null, [swatch(c.hex), String(c.name || '').split(' ')[0] + ' ' + c.hex]); })),
-        h('div', { class: 'pal-act' }, [use])
+        h('h4', { class: 'sr-only', text: p.name + ' · ' + p.group }),
+        h('p', { class: 'pal-story', text: p.story }),
+        h('div', { class: 'pal-caption' }, [h('span', { text: p.en }), h('small', { text: p.group })]),
+        palDots(p, 0, 0), use,
+        shotKids.length ? h('details', null, [h('summary', { text: '看实拍参考' }), h('div', { class: 'pal-shots' }, shotKids)]) : null
       ])
     ]);
   }
-  function scrollToPalettes(smooth) {
-    var sec = $('#palettes');
-    if (sec.hidden) return;
-    sec.scrollIntoView({ behavior: (smooth && !mqReduce.matches) ? 'smooth' : 'auto', block: 'start' });
-    $('#palettes-title').focus({ preventScroll: true });
+  function syncUseButtons() {
+    document.querySelectorAll('[data-usepal]').forEach(function (b) {
+      var on = b.dataset.usepal === libState.palette;
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? '已选用' : '用这个色系';
+    });
+  }
+
+  var activeView = 'library';
+  function changeView(view, jump) {
+    activeView = view === 'palettes' || view === 'motion' ? view : 'library';
+    var main = $('main');
+    main.dataset.view = activeView;
+    document.querySelectorAll('.nav-links [data-view]').forEach(function (a) {
+      if (a.dataset.view === activeView) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    if (activeView === 'library') { syncPalFold(); layoutMasonry(); }
+    if (!jump) return;
+    writeHash();
+    main.scrollIntoView({ block: 'start', behavior: 'instant' });
+    var title = $('#lib-title');
+    if (activeView === 'palettes') title = $('#palettes-title');
+    if (activeView === 'motion') title = $('#motion-title');
+    if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
   }
 
   /* ---------- 地域 / 时代 / 朝代 / 风格分类 ---------- */
@@ -2366,13 +2429,15 @@ body::before {
     document.querySelectorAll('.scene-card').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.scene === libState.scene ? 'true' : 'false'); });
     document.querySelectorAll('#lib-palettes .chip[data-pal]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.pal === libState.palette ? 'true' : 'false'); });
     syncPalFold();
-    document.querySelectorAll('[data-usepal]').forEach(function (b) {
-      var on = b.dataset.usepal === libState.palette;
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.textContent = on ? '已选用' : '用这个色系';
-    });
-
-    var p = paletteById[libState.palette];
+    syncUseButtons();
+    var p = paletteById[libState.palette], choice = $('#lib-choice');
+    choice.hidden = !p || !p.swatch;
+    if (!choice.hidden && choice.dataset.id !== p.id) {
+      choice.dataset.id = p.id;
+      choice.textContent = '';
+      choice.appendChild(h('img', { src: assetUrl(p.swatch), alt: '' }));
+      choice.appendChild(h('span', { text: '已选「' + p.name + '」。画风图仍是原色，出图时换色。' }));
+    }
     var parts = [];
     parts.push(headText(sc, shown));
     taxParts().forEach(function (t) { parts.push(t); });
@@ -2394,7 +2459,7 @@ body::before {
     if (libState.palette === 'brand') {
       parts.push('当前色系：品牌自定义' + (libState.hex.length ? '（' + libState.hex.join(' ') + '）' : '') + '。样图保持画风原色，换色在出图时生效。');
     } else if (p && p.id !== 'orig') {
-      parts.push('当前色系「' + p.name + '」' + (p.story ? '：' + p.story : '') + ' 样图保持画风原色，换色在出图时生效。');
+      parts.push('当前色系「' + p.name + '」。');
     } else {
       parts.push('色系默认：按每个画风原本的配色。');
     }
@@ -2413,6 +2478,7 @@ body::before {
   }
 
   function selectScene(id, jump) {
+    changeView('library', false);
     libState.scene = sceneById[id] ? id : firstScene;
     applyFilter();
     writeHash();
@@ -2455,6 +2521,7 @@ body::before {
   }
   function writeHash() {
     var p = new URLSearchParams();
+    if (activeView !== 'library') p.set('tab', activeView);
     if (libState.scene) p.set('u', libState.scene);
     if (dlgStyle) p.set('s', dlgStyle.id);
     if (libState.palette !== 'orig' && libState.palette !== 'brand') p.set('p', libState.palette);
@@ -2470,6 +2537,11 @@ body::before {
   }
   function applyHash() {
     var sel = readHash();
+    var tab = new URLSearchParams(location.hash.slice(1)).get('tab');
+    if (location.hash === '#motion-showcase') tab = 'motion';
+    if (location.hash === '#palettes') tab = 'palettes';
+    changeView(tab, false);
+    if (tab) $('main').scrollIntoView({ block: 'start', behavior: 'instant' });
     applyFilter();
     if (sel) openDetail(styleById[sel], null);
     else if (dlg.open) dlg.close();
@@ -2478,8 +2550,8 @@ body::before {
   /* ---------- 详情 ---------- */
   var dlg = $('#dlg'), dlgOpener = null, dlgStyle = null, dlgExtra = null, dlgImg = null, useFor = null;
   function recolorText(st) {
-    if (st.recolor === 'locked') return '配色固定' + (st.recolorNote ? '（' + st.recolorNote + '）' : '') + '，换色系不会改变它。';
-    if (st.recolor === 'lightness_only') return '色系只影响明暗，不改变色相。';
+    if (st.recolor === 'locked') return '配色固定。' + (st.recolorNote || '保留「' + (st.essence.split('；')[0] || st.name) + '」是这个画风的要求。');
+    if (st.recolor === 'lightness_only') return '这个画风不换色，想亮些或暗些可直接告诉 AI。';
     return '色系可以自由更换。';
   }
   function usableScenes(st) { return sceneList.filter(function (s) { return st.uses.indexOf(s.id) !== -1; }); }
@@ -2533,7 +2605,7 @@ body::before {
     var st = dlgStyle; if (!st) return;
     var e = eff(st), txt = '';
     if (dlgImg === 'anchor') txt = '这是原作的风格参考图，不是用这套手册生成的。';
-    else if (e.pal !== 'orig') txt = '大图是这个画风的原色，不会随色系变化；换色在出图时生效。' + (palCompare[st.id] ? '换色效果看色系下面的对比卡。' : '');
+    else if (e.pal !== 'orig') txt = '大图是这个画风的原色，不会随色系变化；换色在出图时生效。';
     $('#dlg-vhint').textContent = txt;
   }
   // 样图怎么来的：用哪一版画风生成、是不是挑出来的。没有生成记录的是早期样图
@@ -2608,7 +2680,7 @@ body::before {
       var b = h('button', { class: 'chip', type: 'button', 'data-detail-pal': p.id, 'aria-pressed': 'false' }, kids);
       b.addEventListener('click', function () {
         var inPanel = all.contains(b);
-        if (dlgStyle && dlgStyle.recolor !== 'locked') selectPalette(p.id);
+        if (dlgStyle && dlgStyle.recolor === 'free') selectPalette(p.id);
         closeDetailPalettes(inPanel);
       });
       return b;
@@ -2633,7 +2705,7 @@ body::before {
   /* 色系值只来自 libState；色条、复制码、默认与分享共用它，不重建按钮以保留焦点。 */
   function updatePalette() {
     var st = dlgStyle; if (!st) return;
-    var e = eff(st), locked = st.recolor === 'locked';
+    var e = eff(st), locked = st.recolor !== 'free';
     var sel = $('#dlg-palette');
     Array.prototype.forEach.call(sel.options, function (o) { o.disabled = locked && o.value !== 'orig'; });
     sel.value = e.pal;
@@ -2646,6 +2718,7 @@ body::before {
     });
     $('#dlg-pal-more').disabled = locked;
     if (locked) closeDetailPalettes(false);
+    $('#dlg-pal').hidden = locked;
     var sw = $('#dlg-sw'); sw.textContent = '';
     var colors = e.pal === 'brand' ? e.hex.map(function (x) { return '#' + x; })
       : ((paletteById[e.pal] && paletteById[e.pal].colors) || []).map(function (c) { return c.hex; });
@@ -2659,80 +2732,73 @@ body::before {
     $('#dlg-brand').hidden = !brand;
     var hexEl = $('#dlg-hex');
     if (brand && document.activeElement !== hexEl && parseHex(hexEl.value).join('.') !== e.hex.join('.')) hexEl.value = e.hex.join(' ');
-    var note = '';
-    if (locked) note = '这个画风的色彩是设计的一部分（' + (st.recolorNote || '锁定') + '），不能换色系。';
-    else if (st.recolor === 'lightness_only') note = '这个画风只适合调整深浅，不建议换色系。';
-    $('#dlg-palnote').textContent = note;
+    $('#dlg-palnote').textContent = locked ? '选择码已保留画风原色。' : '';
     renderCompare();
     updateHint();
     refreshCopy();
   }
 
-  function cmpVars(stage) {
-    var st = dlgStyle, e = eff(st);
-    stage.style.setProperty('--x', cmpX + '%');
-    stage.style.setProperty('--br', 1 + .18 * e.light);
-    stage.style.setProperty('--sa', st.recolor === 'lightness_only' ? 1 : 1 + .35 * e.sat);
+  // 与 stylebook/palette.py 相同的 sRGB ↔ OKLCH、色域收缩和偶数舍入。
+  function adjustedHex(hex, light, sat) {
+    if (!light && !sat) return hex.toUpperCase();
+    var cfg = DATA.adjust;
+    function linear(i) {
+      var c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
+    }
+    var r = linear(1), g = linear(3), b = linear(5);
+    var l = Math.pow(.4122214708*r + .5363325363*g + .0514459929*b, 1/3);
+    var m = Math.pow(.2119034982*r + .6806995451*g + .1073969566*b, 1/3);
+    var s = Math.pow(.0883024619*r + .2817188376*g + .6299787005*b, 1/3);
+    var L = .2104542553*l + .7936177850*m - .0040720468*s;
+    var a = 1.9779984951*l - 2.4285922050*m + .4505937099*s;
+    var z = .0259040371*l + .7827717662*m - .8086757660*s;
+    var C = Math.hypot(a, z), H = Math.atan2(z, a);
+    L = clamp(L + light * cfg.lightness_step, cfg.lightness_clamp[0], cfg.lightness_clamp[1]);
+    C *= cfg.chroma_multiplier[sat < 0 ? '柔和' : sat > 0 ? '鲜艳' : '标准'];
+    function rgb() {
+      var A = C * Math.cos(H), B = C * Math.sin(H);
+      var x = Math.pow(L + .3963377774*A + .2158037573*B, 3);
+      var y = Math.pow(L - .1055613458*A - .0638541728*B, 3);
+      var v = Math.pow(L - .0894841775*A - 1.2914855480*B, 3);
+      return [4.0767416621*x - 3.3077115913*y + .2309699292*v,
+        -1.2684380046*x + 2.6097574011*y - .3413193965*v,
+        -.0041960863*x - .7034186147*y + 1.7076147010*v];
+    }
+    var values = rgb();
+    for (var i = 0; i < 40; i++) {
+      if (values.every(function (v) { return v >= -.0005 && v <= 1.0005; })) break;
+      C *= .95; values = rgb();
+    }
+    return '#' + values.map(function (v) {
+      v = clamp(v, 0, 1);
+      var c = clamp(v <= .0031308 ? 12.92*v : 1.055*Math.pow(v, 1/2.4) - .055, 0, 1) * 255;
+      var n = Math.floor(c);
+      return (c - n === .5 && n % 2 === 0 ? n : Math.round(c)).toString(16).padStart(2, '0').toUpperCase();
+    }).join('');
   }
-  var cmpX = 50;
+
   function renderCompare() {
-    var st = dlgStyle, box = $('#dlg-cmp'); if (!st) return;
-    var e = eff(st), lo = st.recolor === 'lightness_only';
-    if (st.recolor === 'locked' || e.pal === 'orig') { box.hidden = true; box.textContent = ''; box.dataset.key = ''; return; }
-    box.hidden = false;
-    if (e.pal === 'brand') {
-      var bkey = 'brand|' + e.hex.join('.');
-      if (box.dataset.key !== bkey) {
-        box.dataset.key = bkey; box.textContent = '';
-        if (e.hex.length) {
-          box.appendChild(h('div', { class: 'cmp-brand-bar' }, e.hex.map(function (x) { return swatch('#' + x); })));
-        } else box.appendChild(h('p', { class: 'cmp-note', text: '先填品牌色 HEX。' }));
-        box.appendChild(h('p', { class: 'cmp-note', text: '色块只是示意，正式出图按你的色值画。' }));
+    var box = $('#dlg-cmp'), e = eff(dlgStyle), p = paletteById[e.pal];
+    box.hidden = e.pal === 'orig';
+    if (box.dataset.key !== e.pal || e.pal === 'brand') {
+      box.textContent = ''; box.dataset.key = e.pal;
+      if (box.hidden) return;
+      if (e.pal === 'brand') {
+        if (e.hex.length) box.appendChild(h('div', { class: 'cmp-brand-bar' }, e.hex.map(function (x) { return swatch('#' + x); })));
+        box.appendChild(h('p', { class: 'cmp-note', text: e.hex.length ? '品牌色等宽排列，出图时按画面安排。' : '先填品牌色 HEX。' }));
+        return;
       }
-      return;
+      box.appendChild(palFrame(p));
+      box.appendChild(h('p', { class: 'cmp-note', text: '左图看画法，右卡看配色。出图时会合在一起。' }));
+      box.appendChild(h('div', { class: 'cmp-dots' }));
     }
-    var p = paletteById[e.pal], pc = palCompare[st.id];
-    if (!pc && !lo) {
-      var paletteKey = 'palette-only|' + st.id + '|' + e.pal;
-      if (box.dataset.key !== paletteKey) {
-        box.dataset.key = paletteKey; box.textContent = '';
-        box.appendChild(h('div', { class: 'cmp-brand-bar' }, (p.colors || []).map(function (x) { return swatch(x.hex); })));
-        box.appendChild(h('p', { class: 'cmp-note', text: '这组色块指导整体配色。出图时结合主体、背景和明暗重新安排，保留自然肤色与必要的主体颜色。' }));
-      }
-      return;
-    }
-    var origK = pc ? 'pc-orig' : (hasImg(st, 's1') ? 's1' : sampleKindFor(st.id, useFor));
-    var r = Number(pc ? pc.ratio : (ratios[baseKind(origK)] || 1)) || 1;
-    var has = !!(pc && pc.pals && pc.pals.indexOf(e.pal) !== -1);
-    var key = [st.id, e.pal, lo].join('|');
-    if (box.dataset.key !== key) {
-      box.dataset.key = key; box.textContent = '';
-      var left = h('img', { alt: '原色示例', decoding: 'async', src: imgPath(st, origK) });
-      var rightKids;
-      if (lo) rightKids = [h('img', { alt: '明暗示意', decoding: 'async', src: imgPath(st, origK) })];
-      else if (has) rightKids = [h('img', { alt: '换色示例', decoding: 'async', src: imgPath(st, 'pc-' + e.pal) })];
-      else {
-        var stripes = h('div', { class: 'stripes' }, (p.colors || []).map(function (c) { return swatch(c.hex); }));
-        rightKids = [h('div', { class: 'cmp-ph' }, [stripes, h('p', { text: '这张示例还在制作中' })])];
-      }
-      var stage = h('div', { class: 'cmp-stage', style: '--r:' + r }, [
-        left,
-        h('div', { class: 'cmp-b' }, rightKids),
-        h('span', { class: 'cmp-lab l', text: '原色' }),
-        h('span', { class: 'cmp-lab r', text: lo ? '调整深浅' : '换色 · ' + p.name }),
-        h('span', { class: 'cmp-line' }),
-        h('input', { class: 'cmp-range', type: 'range', min: '0', max: '100', value: String(cmpX), 'aria-label': '左右拖动，对比原色与换色' })
-      ]);
-      box.appendChild(stage);
-      box.appendChild(h('p', { class: 'cmp-note', text: (lo ? '这个画风只适合调整深浅，上面的深浅按钮作用在右半边。' : '这是这个画风的固定示例图，只用来看颜色；你选的用途出图时会按这组颜色重画。左右拖动可对比。') + '深浅、鲜灰只作用在右半边，是示意，正式出图按调整后的色值重画。' }));
-    }
-    cmpVars(box.querySelector('.cmp-stage'));
+    if (box.hidden) return;
+    var dots = box.querySelector('.cmp-dots');
+    dots.textContent = '';
+    dots.appendChild(palDots(p, e.light, e.sat));
+    if (e.light || e.sat) dots.appendChild(h('p', { class: 'cmp-note', text: '厚涂卡保留原配色，调整后以色点为准。' }));
   }
-  $('#dlg-cmp').addEventListener('input', function (ev) {
-    if (!ev.target.classList || !ev.target.classList.contains('cmp-range')) return;
-    cmpX = +ev.target.value;
-    cmpVars(ev.target.parentNode);
-  });
 
   function refreshCopy() {
     var st = dlgStyle; if (!st) return;
@@ -2791,7 +2857,7 @@ body::before {
     announce(msg);
   });
   $('#dlg-palette').addEventListener('change', function () {
-    if (dlgStyle && dlgStyle.recolor === 'locked') { updatePalette(); return; }
+    if (dlgStyle && dlgStyle.recolor !== 'free') { updatePalette(); return; }
     selectPalette(this.value);
   });
   $('#dlg-hex').addEventListener('input', function () {
@@ -2889,7 +2955,9 @@ body::before {
     clearArmed = 0; b.textContent = '清空';
     mine = {}; saveMine(); renderMineUI();
   });
-  $('#nav-pal').addEventListener('click', function (e) { e.preventDefault(); scrollToPalettes(true); });
+  document.querySelectorAll('.nav-links [data-view], .skip').forEach(function (link) {
+    link.addEventListener('click', function (ev) { ev.preventDefault(); changeView(link.dataset.view, true); });
+  });
   var navEl = $('#topnav');
   /* 官网及本地预览只请求同源品牌图；其他站点和离线公开包保留文字字标。 */
   if (/(^|\.)sanshengai\.top$/.test(location.hostname) || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
@@ -3017,7 +3085,7 @@ body::before {
     if (src) copyToClipboard(src.textContent.trim(), b, '已复制');
   });
 
-  /* ---------- 启动：兼容生成器现有字段（cands / scenes / pals / kinds / labels / ratios / first / githubStars / palShots / palCompare） ---------- */
+  /* ---------- 启动：兼容生成器现有字段（cands / scenes / pals / kinds / labels / ratios / first / githubStars / palShots） ---------- */
   function init(d) {
     DATA = d;
     styles = (d.styles || d.cands || []).map(function (s) {
@@ -3043,7 +3111,6 @@ body::before {
     palettes.forEach(function (p) { paletteById[p.id] = p; });
     kinds = d.kinds || KINDS_DEFAULT;
     kindLabels = d.labels || LABELS_DEFAULT;
-    palCompare = d.palCompare || {};
     palShots = d.palShots || {};
     ratios = d.ratios || {};
     prov = d.prov || {};
@@ -3071,7 +3138,6 @@ body::before {
     syncLoop();
     applyHash();
     window.addEventListener('hashchange', applyHash);
-    if (new URLSearchParams(location.hash.replace(/^#/, '')).get('tab') === 'palettes') scrollToPalettes(false);
   }
   function fail() {
     $('#load-fail').hidden = false;

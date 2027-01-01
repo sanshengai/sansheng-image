@@ -46,7 +46,7 @@ def test_every_registered_sample_has_a_matching_ratio():
 
 
 def _bare_ignore(root):
-    generic = shutil.ignore_patterns(".git", "__pycache__", "logs", "samples", ".pytest_cache")
+    generic = shutil.ignore_patterns(".git", "__pycache__", "logs", "out", "samples", ".pytest_cache")
 
     def ignore(directory, names):
         dropped = set(generic(directory, names))
@@ -74,7 +74,7 @@ def test_bare_copy_excludes_existing_build_media(tmp_path):
 
 
 @pytest.fixture(scope="module")
-def full_and_bare(tmp_path_factory):
+def full_and_bare(tmp_path_factory, gallery_swatches):
     full = tmp_path_factory.mktemp("full")
     # 完整构建提供真实品牌图片；公开包只登记名称，两边清单仍必须逐字节一致。
     from PIL import Image
@@ -84,21 +84,33 @@ def full_and_bare(tmp_path_factory):
     BD.picker(full, brand_dir=brand)
     bare_root = tmp_path_factory.mktemp("bare") / "sb"
     shutil.copytree(ROOT, bare_root, ignore=_bare_ignore(ROOT))
+    assert not (bare_root / "out/palette-swatches").exists()
     assert not list(bare_root.glob("styles/C*/samples"))
-    env = {"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "SANSHENG_IMAGE_PROFILE": str(bare_root / "none"), "PYTHONDONTWRITEBYTECODE": "1"}
+    env = {"HOME": str(bare_root), "PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "SANSHENG_IMAGE_PROFILE": str(bare_root / "none"), "PYTHONDONTWRITEBYTECODE": "1"}
     r = subprocess.run([sys.executable, "scripts/sb.py", "build", "--gallery"], cwd=bare_root, env=env, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-400:]
     return full, bare_root / "gallery/build"
 
 
-def test_bare_package_rebuilds_identical_page_and_image_manifest(full_and_bare):
+def test_bare_package_rebuilds_identical_page_and_image_manifest(full_and_bare, gallery_swatches):
     full, bare = full_and_bare
     assert (bare / "index.html").read_bytes() == (full / "index.html").read_bytes()
     assert (bare / "img-manifest.json").read_bytes() == (full / "img-manifest.json").read_bytes()
     full_names = {p.name for p in (full / "img").glob("*.webp")}
     bare_names = {p.name for p in (bare / "img").glob("*.webp")}
+    import hashlib
+    cards = BD.palette_showcase()["swatch_cards"]
+    assert len(cards) == 32
+    actual = {n for n in full_names if n.startswith("pal-")}
+    registered = {row["file"] for row in cards.values()}
+    assert actual == (registered if gallery_swatches else set())
+    if gallery_swatches:
+        for row in cards.values():
+            assert hashlib.sha256((full / "img" / row["file"]).read_bytes()).hexdigest() == row["sha256"]
+    assert not any(n.startswith("pal-") for n in bare_names)
     assert bare_names < full_names, "无样图包只应有锚点缩略图"
-    assert set(json.loads((full / "img-manifest.json").read_text())["images"]) == full_names
+    listing = set(json.loads((full / "img-manifest.json").read_text())["images"])
+    assert listing == full_names | registered
 
 
 MOTION_SOURCES = ("gallery/motion.js", "gallery/motion.css", "gallery/motion-data.json")

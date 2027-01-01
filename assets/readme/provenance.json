@@ -125,6 +125,38 @@
           "sha256": "c5b840cca96cd58a441e37fade5b74fccf5ec9a175a53ee803f3c270451e2357"
         }
       ]
+    },
+    {
+      "file": "../C01-story-sample.webp",
+      "sha256": "8459ac5aab920f4541c8c18119c4df176457e11a0741b29cddff27988b4a0902",
+      "bytes": 180970,
+      "size": [
+        1254,
+        1254
+      ],
+      "processing": "WebP quality 88, original dimensions, no retouching",
+      "sources": [
+        {
+          "file": "C01-q1",
+          "sha256": "acc2a9767da459bd743a59bb49833f043755b7eecf810e540a6792bf7b11aee9"
+        }
+      ]
+    },
+    {
+      "file": "../C32-infographic-sample.webp",
+      "sha256": "5462da977c26a93419f7266a86d2cf964f88c73527928ba635fcb7bf248fd81a",
+      "bytes": 247674,
+      "size": [
+        1254,
+        1254
+      ],
+      "processing": "WebP quality 88, original dimensions, no retouching",
+      "sources": [
+        {
+          "file": "C32-q3",
+          "sha256": "f41571c36d6a6a222c63464ea2ea6c3cff0b86e42f8635a7c7db4c43c1b1277b"
+        }
+      ]
     }
   ]
 }

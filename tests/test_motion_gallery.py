@@ -15,6 +15,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from stylebook import build as BD  # noqa: E402
 from stylebook import motion_gallery as MG  # noqa: E402
 
+pytestmark = pytest.mark.usefixtures("gallery_swatches")
+
 SCENES = [{"id": "wxillus", "pool": ["C24", "C30"]}, {"id": "ppt", "pool": ["C79"]}]
 
 
@@ -104,7 +106,7 @@ def test_real_sources_have_no_candidate_leftovers_and_opaque_buttons():
     assert html.count('src="/tools/image/motion.js"') == 1
 
 
-def parse_in_browser_runtime(doc, href="https://sanshengai.top/tools/image/"):
+def parse_in_browser_runtime(doc, href="https://example.org/tools/image/"):
     """Run the shipped IIFE; replace only startup so no fake DOM implements its parser."""
     node = shutil.which("node")
     if not node:
@@ -470,7 +472,7 @@ def test_output_location_traps_are_refused_before_any_write(tmp_path):
 # ---------------- 经 picker 的真实消费者路径 ----------------
 
 @pytest.fixture(scope="module")
-def built(tmp_path_factory):
+def built(gallery_swatches, tmp_path_factory):
     tmp = tmp_path_factory.mktemp("motion-built")
     doc = make_doc("alpha", "beta")
     gallery, media = make_gallery(tmp, doc), make_media(tmp, doc)
