@@ -78,7 +78,7 @@ PPT / 课件如需可编辑文字，继续用 `text.mode = overlay` 和 `reserve
 `role: "seal"` 画印章，不按普通文字排：`seal.shape` 为 `square`（默认）或 `oval`，`seal.style` 为 `white`（默认，朱红实底、字镂空成底色，阴文）或 `red`（朱红边框与字，阳文）；默认色 `#B8322A`，可用 `color` 改。印文必须 2–6 个字，自动排成竖排 1–3 列（先读右列），字体用 `font_family` 的 `serif`（默认）或 `kai`，字重默认 `bold`。边缘有以印文哈希为种子的轻微残损，同输入同输出。印面就是 `box`，比例由 box 决定（2 字配瘦长盒，4 字配方盒）；印章不支持 `pill`、`spans`、`effect`，box 与其他 box 相交照旧拒绝。
 
 ```json
-{"role":"seal","text":"叁笙画坊","box":[0.8,0.82,0.12,0.12],"seal":{"shape":"square","style":"white"},"font_family":"kai"}
+{"role":"seal","text":"春山画坊","box":[0.8,0.82,0.12,0.12],"seal":{"shape":"square","style":"white"},"font_family":"kai"}
 ```
 
 `font_family: "kai"` 是楷体：macOS 找 Kaiti SC / STKaiti（该文件在系统字体资产目录里，路径含哈希，叠字器会扫描），Linux 找 AR PL UKai 或 LXGW WenKai，都找不到就明确报错，不换成宋体或黑体。`weight: "light"` 目前只有 `serif` 提供，macOS 按 face 名选 Songti SC Light（不按序号，因 ttc 内顺序随系统版本变）；缺该字重明确报错，不静默回退 regular。
@@ -110,3 +110,16 @@ PPT / 课件如需可编辑文字，继续用 `text.mode = overlay` 和 `reserve
 - 文字盒为空时拒绝，包括空画布和取整后宽或高为 0 的盒子。
 
 限制：这只是像素预检。微弱纹理，或与声明底色相差不超过 32 的同色物件，不保证能被识别。通过预检不代表风格或内容合格，原图和成品仍要人工逐张复审，包括文字清晰度、内容和事实。
+
+## 指定本地标题字体
+
+用支持 overlay 的画风。无字底图的 visual 描述画面和留白，不要在 message、visual、参考图或其他画面指示里重复要排的字。在 brief 的图片项中使用以下 text 对象。单独导出时也可将这个对象保存为 JSON，交给 `sb.py export --overlay`。
+
+```json
+{"mode":"overlay","reserve":"the left half","items":[
+  {"role":"title","text":"春日来信","font_file":"fonts/title.ttf",
+   "box":[0.06,0.32,0.42,0.26],"font_px":96,"min_px":48,"color":"#1F2733"}
+]}
+```
+
+路径相对于 brief 或独立叠字文件所在目录。只加载该文件的默认字面和字重，不合成粗斜体，不补字。请自行确认有权用于目标作品。路径越界、文件无效、缺字或文字放不下会中止。检查输出 fonts 中的文件名、实际字面和 SHA-256。省略 font_file 时仍按原有字族规则排版。

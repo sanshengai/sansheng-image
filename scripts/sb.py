@@ -632,7 +632,8 @@ def cmd_export(a) -> int:
     overlay = _manifest(a.overlay) if a.overlay else None
     r = EX.export(Path(a.image), a.format, Path(a.out), anchor, overlay=overlay,
                   overlay_root=Path(a.overlay).resolve().parent if a.overlay else None)
-    print(json.dumps({"out": str(r.main), "extras": [str(x) for x in r.extras], "warnings": r.warnings}, ensure_ascii=False))
+    print(json.dumps({"out": str(r.main), "extras": [str(x) for x in r.extras], "warnings": r.warnings,
+                      **({"fonts": r.fonts} if r.fonts else {})}, ensure_ascii=False))
     return 0
 
 

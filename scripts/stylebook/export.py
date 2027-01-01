@@ -17,6 +17,7 @@ class Exported:
     main: Path
     extras: list[Path] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    fonts: list[dict] = field(default_factory=list)
 
 
 def _crop_box(w: int, h: int, ratio: float, anchor: tuple[float, float]) -> tuple[int, int, int, int]:
@@ -46,7 +47,7 @@ def center_square_preview(image: Path, out: Path) -> Path:
 
 def export(image: Path, fmt_id: str, out: Path, anchor: tuple[float, float] = (0.5, 0.5),
            overlay: dict | None = None, overlay_root: Path | None = None,
-           size: tuple[str, tuple[int, int]] | None = None) -> Exported:
+           size: tuple[str, tuple[int, int]] | None = None, *, expected_fonts: list[dict] | None = None) -> Exported:
     """size 只给自定义尺寸格式（custom: true）用：(比例, 导出像素)，覆盖格式里的名义比例与像素。"""
     from PIL import Image
     fmt = D.formats().get(fmt_id)
@@ -77,7 +78,7 @@ def export(image: Path, fmt_id: str, out: Path, anchor: tuple[float, float] = (0
     final = crop.resize((tw, th), Image.LANCZOS)
     if overlay is not None:
         from .overlay import render
-        final = render(final, overlay, asset_root=overlay_root)
+        final = render(final, overlay, asset_root=overlay_root, fonts=res.fonts, expected_fonts=expected_fonts)
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     final.save(out)

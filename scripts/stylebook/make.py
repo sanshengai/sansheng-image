@@ -216,6 +216,15 @@ def prepare(brief: dict, *, base_path: Path, model: str = "gpt-image-2") -> dict
         compiled = CP.compile_manifest(manifest)
         refs = [{**r, "sha256": _sha(Path(r["path"]))} for r in compiled.references]
         overlay_assets = []
+        for entry in text_spec.get("items") or []:
+            if isinstance(entry, dict) and "font_file" in entry:
+                from .overlay import local_asset, local_face
+                try:
+                    value = entry["font_file"]
+                    _, info = local_face(base_path, value, entry["text"])
+                    overlay_assets.append({"path": str(local_asset(base_path, value)), **info})
+                except (OSError, ValueError) as exc:
+                    raise BriefError(f"第 {index} 张 font_file 无效：{exc}") from exc
         for layer in text_spec.get("image_layers", []):
             path = (base_path / layer["path"]).resolve()
             if not path.is_relative_to(base_path.resolve()):
@@ -343,9 +352,13 @@ def run(brief: dict, out: Path, *, base_path: Path, provider: str | None = None,
             fmt = task["manifest"]["format"]
             text_spec = task["manifest"]["text"]
             custom = PO.custom_export_px(task["manifest"], D.formats()[fmt])
+            expected = [{k: v for k, v in asset.items() if k != "path"}
+                        for asset in task["overlay_assets"] if "font_file" in asset]
             exported = EX.export(raw, fmt, final, overlay=text_spec if text_spec["mode"] in ("overlay", "hybrid") else None,
-                                 overlay_root=base_path,
+                                 overlay_root=base_path, expected_fonts=expected,
                                  size=(PO.actual_aspect(task["manifest"], D.formats()[fmt]), custom) if custom else None)
+            if expected:
+                rec["fonts"] = exported.fonts
             with Image.open(final) as image:
                 actual_size = list(image.size)
                 alpha = image.convert("RGBA").getchannel("A").getextrema()

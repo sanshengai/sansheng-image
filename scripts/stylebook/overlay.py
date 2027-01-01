@@ -245,12 +245,64 @@ def _validate_seal(tag: str, item: dict) -> list[str]:
     return problems
 
 
+def local_asset(root: Path | None, value: str) -> Path:
+    """Resolve a regular file below the document, including symlink checks."""
+    from pathlib import PureWindowsPath
+    if root is None or not isinstance(value, str) or not value.strip():
+        raise ValueError("Missing asset root or empty relative path")
+    rel = Path(value)
+    if rel.is_absolute() or PureWindowsPath(value).anchor or ".." in rel.parts or "\\" in value:
+        raise ValueError(f"Expected a relative path inside the document folder: {value}")
+    root = Path(root).resolve()
+    path = (root / rel).resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        raise ValueError(f"Missing file or path outside document folder: {value}")
+    return path
+
+
+def local_face(root: Path | None, value: str, text: str):
+    """Pin the exact bytes used for measurement, glyph checks, output and reporting."""
+    import hashlib
+    import io
+    import unicodedata
+    from PIL import ImageFont
+    path = local_asset(root, value)
+    blob = path.read_bytes()
+    try:
+        face = ImageFont.truetype(io.BytesIO(blob), 96)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"Invalid font_file: {value}") from exc
+    if not text.strip():
+        raise ValueError("Empty text for font_file")
+    missing = []
+    placeholder = face.getmask(chr(0x10ffff))
+    signature = bytes(placeholder)
+    for char in dict.fromkeys(text):
+        if char in " \n":
+            continue
+        if (unicodedata.category(char) in {"Cc", "Cf", "Cs"} or
+                0xFE00 <= ord(char) <= 0xFE0F or 0xE0100 <= ord(char) <= 0xE01EF):
+            raise ValueError(f"Unsupported control or variation selector U+{ord(char):04X}")
+        glyph = face.getmask(char)
+        if ((not glyph.getbbox() and not char.isspace()) or
+                (glyph.size == placeholder.size and bytes(glyph) == signature)):
+            missing.append(char)
+    if missing:
+        raise ValueError(f"font_file {value} missing glyphs: {''.join(missing)}")
+    family, style = face.getname()
+    metadata = {"font_file": value, "family": family, "style": style,
+                "sha256": hashlib.sha256(blob).hexdigest()}
+    return face, metadata
+
+
 def validate(spec: dict) -> list[str]:
     """检查配置本身；坐标是相对最终导出图的 0–1 比例。"""
     if not isinstance(spec, dict):
         return ["overlay 配置必须是 JSON 对象"]
     problems: list[str] = []
     if spec.get("mode") == "hybrid":
+        if any(isinstance(it, dict) and "font_file" in it for it in (spec.get("items") or [])):
+            return ["font_file 要求整张底图无字，请使用 overlay 模式"]
         return validate_hybrid(spec)
     items = overlay_items(spec)
     if not isinstance(items, list) or not items:
@@ -274,6 +326,14 @@ def validate(spec: dict) -> list[str]:
         boxes.append((x, y, x + w, y + h))
         box_items.append(item)
         is_seal = item.get("role") == "seal"
+        if "font_file" in item:
+            value = item["font_file"]
+            if not isinstance(value, str) or not value.strip() or Path(value).is_absolute() or ".." in Path(value).parts:
+                problems.append(f"{tag} font_file 必须是目录内的相对路径")
+            if is_seal or item.get("render", "overlay") != "overlay" or spec.get("mode", "overlay") != "overlay":
+                problems.append(f"{tag} font_file 只支持本地叠字，不能用于印章或模型写字")
+            if "weight" in item or "font_family" in item:
+                problems.append(f"{tag} font_file 使用文件自带字重，请移除 weight 和 font_family")
         family = item.get("font_family", "serif" if is_seal else "sans")
         if family not in FONT_CANDIDATES:
             problems.append(f"{tag} font_family 只能是 sans、serif、hand 或 kai")
@@ -570,16 +630,17 @@ def _balance_vertical(lines, font, size, cap, columns):
 
 
 def _draw_vertical_item(out: Image.Image, draw: ImageDraw.ImageDraw, item: dict, n: int,
-                        left: int, top: int, width: int, height: int) -> None:
+                        left: int, top: int, width: int, height: int, fixed=None) -> None:
     lines = [_vertical_tokens(line) for line in item["text"].split("\n")]
     weight = item.get("weight", "regular")
     family = item.get("font_family", "sans")
     preferred, minimum = item.get("font_px", 48), item.get("min_px", 32)
     gap = item.get("line_gap", 1.25)
     chosen = None
-    face = _face_for_text(weight, family, item["text"])   # 竖排同样缺字兜底，都缺就报错
+    face = None if fixed else _face_for_text(weight, family, item["text"])   # 竖排同样缺字兜底，都缺就报错
     for size in range(preferred, minimum - 1, -1):
-        font = ImageFont.truetype(face[0], size, index=face[1]) if face else _font(weight, size, family)
+        font = (fixed.font_variant(size=size) if fixed else
+                ImageFont.truetype(face[0], size, index=face[1]) if face else _font(weight, size, family))
         columns = _pack_vertical(lines, font, size, height)
         pitch = round(size * gap)
         if columns is not None and (len(columns) - 1) * pitch + size <= width:
@@ -730,7 +791,7 @@ def _wrap_line(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFon
     return lines or [""]
 
 
-def _draw_overlay_item(out: Image.Image, draw: ImageDraw.ImageDraw, item: dict, n: int) -> None:
+def _draw_overlay_item(out: Image.Image, draw: ImageDraw.ImageDraw, item: dict, n: int, fixed=None) -> None:
     """Draw one exact text item after validation, retaining its original item number for errors."""
     if item.get("role") == "seal":
         _draw_seal(out, item, n)
@@ -739,15 +800,16 @@ def _draw_overlay_item(out: Image.Image, draw: ImageDraw.ImageDraw, item: dict, 
     left, top = round(x * out.width), round(y * out.height)
     width, height = round(w * out.width), round(h * out.height)
     if item.get("direction") == "vertical":
-        _draw_vertical_item(out, draw, item, n, left, top, width, height)
+        _draw_vertical_item(out, draw, item, n, left, top, width, height, fixed)
         return
     weight = item.get("weight", "regular")
     family = item.get("font_family", "sans")
     preferred, minimum = item.get("font_px", 48), item.get("min_px", 32)
     chosen = None
-    face = _face_for_text(weight, family, item["text"])
+    face = None if fixed else _face_for_text(weight, family, item["text"])
     for size in range(preferred, minimum - 1, -1):
-        font = ImageFont.truetype(face[0], size, index=face[1]) if face else _font(weight, size, family)
+        font = (fixed.font_variant(size=size) if fixed else
+                ImageFont.truetype(face[0], size, index=face[1]) if face else _font(weight, size, family))
         line_height = round(size * item.get("line_gap", 1.25))
         lines = item["text"].split("\n")
         if item.get("wrap"):
@@ -771,6 +833,10 @@ def _draw_overlay_item(out: Image.Image, draw: ImageDraw.ImageDraw, item: dict, 
         line_w = draw.textlength(line, font=font)
         dx = 0 if align == "left" else (width - line_w) / 2 if align == "center" else width - line_w
         xy = (left + dx, top + i * line_height)
+        if fixed:
+            x0, y0, x1, y1 = draw.textbbox(xy, line, font=font, anchor="lt")
+            if x0 < 0 or y0 < 0 or x1 > out.width or y1 > out.height:
+                raise ValueError(f"overlay 第 {n} 条实际字形超出画布")
         if item.get("spans"):
             span_x = xy[0]
             for span in item["spans"]:
@@ -873,13 +939,24 @@ def _check_clean(image: Image.Image, item: dict, n: int) -> None:
                          "可能压在主体、装饰或模型写出的文字上；请改位置或重出底图")
 
 
-def render(image: Image.Image, spec: dict, asset_root: Path | None = None) -> Image.Image:
+def render(image: Image.Image, spec: dict, asset_root: Path | None = None, *,
+           fonts: list[dict] | None = None, expected_fonts: list[dict] | None = None) -> Image.Image:
     """排字后返回新图；ghost 位于透明物件与标题下，其他文字仍压在物件上。"""
     problems = validate(spec)
     if problems:
         raise ValueError("；".join(problems))
     out = image.copy()
     items = list(enumerate(overlay_items(spec), 1))
+    fixed = {}
+    used = []
+    for n, item in items:
+        if "font_file" in item:
+            fixed[n], info = local_face(asset_root, item["font_file"], item["text"])
+            used.append(info)
+    if expected_fonts is not None and used != expected_fonts:
+        raise ValueError("字体与编译结果不符")
+    if fonts is not None:
+        fonts.extend(used)
     for n, item in items:
         _check_reserved_blank(out, item, n)
         _check_clean(out, item, n)
@@ -890,7 +967,7 @@ def render(image: Image.Image, spec: dict, asset_root: Path | None = None) -> Im
     draw = ImageDraw.Draw(out)
     for n, item in items:
         if is_ghost(item):
-            _draw_overlay_item(out, draw, item, n)
+            _draw_overlay_item(out, draw, item, n, fixed.get(n))
     layers = spec.get("image_layers", [])
     if layers and asset_root is None:
         raise ValueError("image_layers 需要配置文件所在目录作为 asset_root")
@@ -911,5 +988,5 @@ def render(image: Image.Image, spec: dict, asset_root: Path | None = None) -> Im
     draw = ImageDraw.Draw(out)
     for n, item in items:
         if not is_ghost(item):
-            _draw_overlay_item(out, draw, item, n)
+            _draw_overlay_item(out, draw, item, n, fixed.get(n))
     return out

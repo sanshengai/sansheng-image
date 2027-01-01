@@ -427,3 +427,94 @@ def test_brief_can_isolate_contract_anchor(tmp_path):
     b['use_anchor'] = 'false'
     with pytest.raises(MK.BriefError, match='use_anchor'):
         MK.prepare(b, base_path=tmp_path)
+
+
+@pytest.fixture
+def title_font(tmp_path):
+    candidates = ("/System/Library/Fonts/Supplemental/Arial.ttf",
+                  "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "C:/Windows/Fonts/arial.ttf")
+    source = next((Path(p) for p in candidates if Path(p).is_file()), None)
+    if source is None:
+        pytest.skip("No system fixture face available")
+    target = tmp_path / "type/title.ttf"
+    target.parent.mkdir()
+    target.write_bytes(source.read_bytes())
+    return target
+
+
+def _title_brief():
+    brief = copy.deepcopy(BRIEF)
+    brief["use_anchor"] = False
+    brief["items"][0].update(message="TITLE42", visual="A postcard, TITLE42",
+                             text={"mode": "overlay", "items": [
+                                 {"role": "title", "text": "TITLE42", "box": [.1, .1, .7, .5],
+                                  "font_file": "type/title.ttf"}]})
+    return brief
+
+
+def test_local_title(tmp_path, title_font):
+    from PIL import ImageFont
+    from stylebook import overlay
+    brief = _title_brief()
+    def generate(prompt, *args, **kwargs):
+        assert "TITLE42" not in prompt and "title.ttf" not in prompt
+        assert "Wordless" in prompt and "[0.1,0.1,0.7,0.5]" in prompt
+        return fake_generate(prompt, *args, **kwargs)
+    report = MK.run(brief, tmp_path / "out", base_path=tmp_path, gen_fn=generate)
+    assert not report["failed"], report["items"]
+    info, = report["items"][0]["fonts"]
+    assert info["sha256"] == hashlib.sha256(title_font.read_bytes()).hexdigest()
+    assert (info["family"], info["style"]) == ImageFont.truetype(str(title_font), 48).getname()
+    with pytest.raises(ValueError, match="编译结果"):
+        overlay.render(Image.new("RGB", (512, 512)), brief["items"][0]["text"], tmp_path,
+                       expected_fonts=[{**info, "sha256": "changed"}])
+
+
+@pytest.mark.parametrize("case", ["absent", "missing-glyph", "escape", "absolute", "empty",
+                                  "empty-text", "symlink", "invalid", "outside-box", "hybrid"])
+def test_local_title_errors_before_generation(tmp_path, title_font, case):
+    brief = _title_brief()
+    spec = brief["items"][0]["text"]
+    title = spec["items"][0]
+    if case == "invalid":
+        title_font.write_bytes(b"bad")
+    elif case == "empty-text":
+        title["text"] = ""
+    elif case == "missing-glyph":
+        title["text"] = "A\U0010ffff"
+    elif case == "outside-box":
+        title["box"] = [.8, 0, .4, .5]
+    elif case == "hybrid":
+        spec["mode"] = "hybrid"
+    elif case == "symlink":
+        try:
+            (tmp_path / "link.ttf").symlink_to(Path(__file__).resolve())
+        except OSError:
+            pytest.skip("symlinks unavailable")
+        title["font_file"] = "link.ttf"
+    else:
+        title["font_file"] = {"absent": "missing.ttf", "empty": "", "absolute": str(title_font),
+                              "escape": "../title.ttf"}[case]
+    with pytest.raises(MK.BriefError):
+        MK.prepare(brief, base_path=tmp_path)
+
+
+def test_title_repeated_with_newlines_and_immutable_instructions(tmp_path, title_font):
+    brief = _title_brief()
+    item = brief["items"][0]
+    item["visual"] = "Two boats, TITLE42 beside TI\nTLE42"
+    task = MK.prepare(brief, base_path=tmp_path)["tasks"][0]
+    prompt = task["compiled"]["prompt"]
+    assert "TITLE42" not in "".join(prompt.split()) and "Two boats" in prompt
+    item["text"]["items"][0]["text"] = "Visual style"
+    with pytest.raises(MK.CP.CompileError, match="冲突"):
+        MK.prepare(brief, base_path=tmp_path)
+
+
+def test_local_title_font_changed_during_generation(tmp_path, title_font):
+    def generate(*args, **kwargs):
+        result = fake_generate(*args, **kwargs)
+        title_font.write_bytes(b"changed")
+        return result
+    report = MK.run(_title_brief(), tmp_path / "out", base_path=tmp_path, gen_fn=generate)
+    assert report["failed"] == 1 and "变化" in report["items"][0]["error"]["message"]

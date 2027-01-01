@@ -565,7 +565,29 @@ def compile_manifest(manifest: dict, contract: dict | None = None, *, stage: str
             raise CompileError("选色时由编译器附加色带，请移除重复的 palette_swatch")
         strip = PL.swatch_png([c["hex"] for c in cols], weights=[c.get("weight", 1) for c in cols])
         ref_list.append({"path": str(strip), "role": "palette_swatch"})
+    # Printed copy may be repeated in subject, purpose or a poster brief.
+    # Never rewrite a locked recipe or a reference instruction to remove a title.
+    entries = (manifest.get("text") or {}).get("items") or []
+    local_type = any(isinstance(item, dict) and "font_file" in item for item in entries)
+    if local_type:
+        if text_mode != "overlay":
+            raise CompileError("font_file 要求无字底图，请使用 overlay 模式")
+        titles = sorted({e["text"].strip() for e in entries}, key=lambda v: (-len(v), v))
+        patterns = [re.compile(r"\s*".join(re.escape(c) for c in title if not c.isspace()))
+                    for title in titles if title]
+        editable = {"subject", "purpose", "points", "inventory", "relations", "background",
+                    "poster_info", "fixes", "lighting", "camera", "text"}
+        for i, (key, value) in enumerate(sec):
+            if key in editable:
+                for pattern in patterns:
+                    value = pattern.sub("", value)
+                sec[i] = (key, value)
+        rectangles = json.dumps([e["box"] for e in entries], separators=(",", ":"))
+        sec.append(("text", "Wordless artwork only. Leave these normalized x,y,width,height "
+                    "areas clean and empty: " + rectangles))
     prompt, params = _dialect(family, sec, ref_list, contract, aspect, anchor_isolation, recolor=recolor)
+    if local_type and any(pattern.search(prompt) for pattern in patterns):
+        raise CompileError("待排文字与绘图指示冲突，请将画面与标题分开")
     fmt_px = PO.custom_export_px(manifest, fmt) or tuple((fmt or {}).get("export_px") or ())
     export_px = None if stage == "center_square_master" else fmt_px or None
     return Compiled(prompt=prompt, model=model, family=family, style=f"{contract['code']}@r{contract['revision']}",
