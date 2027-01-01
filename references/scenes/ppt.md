@@ -47,6 +47,14 @@
 
 ## 检查
 
-`python3 scripts/sb.py deck budget 台账.json --mode talk-read --chars 5000 [--pages N | --minutes M]` 按台账算页预算（结果带 `calibrated: false`）；`python3 scripts/sb.py deck check 页规格卡.json --mode talk-read` 检查整套规格卡（文字真源、禁渲染、标题与正文字数、必须保留、承载方式、页型相邻与密度节奏）。`stylebook.deck.check_prompt` 检查出图提示词逐字包含 `rendered_text` 且不夹带规格卡之外的可见文字。
+`python3 scripts/sb.py deck budget 台账.json --mode talk-read --chars 5000 [--pages N | --minutes M]` 按台账算页预算（结果带 `calibrated: false`）；`python3 scripts/sb.py deck check 页规格卡.json --mode talk-read` 检查整套规格卡（文字真源、禁渲染、标题与正文字数、必须保留、承载方式、页型相邻与密度节奏）。`stylebook.deck.check_prompt` 在 baked 页检查提示词包含准确原文，在 plate_overlay 页检查提示词未夹带原文。
 
 公式与文字预算尚未用真实稿件回测，回测前以「建议值」对待。
+
+## 可编辑插画与字体
+
+`format=ppt` 或 `format=courseware` 配 `text.mode=overlay`、非空 `text.reserve`（如 the left 40%）且所有条目不写 box，表示插画只留白。把纯画面写在 subject（make 用 visual），准确文字单列，不得把完整页面文案写进画面描述；编译保留原合同、返修意见及全部非文案画面字段，只送无字画面和留白。普通叠字或有框的页面按图片排字，不得混杂。仅将无字图交给组装器，避免重复标题。
+
+`python3 scripts/sb.py pptx plan.json --images art -o talk.pptx --mode illustration`（要求强制核验随附字体回执时加 `--require-receipt`）。每页用唯一 id 对应同名 PNG。默认左栏，可选 `layout: wide` 使用全宽，`background: plain` 允许纯色内容页。原有整页图交付用 full。可编辑页用 `rendered_text: [{"role":"title","text":"一起阅读"},{"role":"body","text":"读出一句话"}]` 或 text.items。补充字段 body、points 或 slide_points（优先于 points）、columns（两列字符串列表）、table（等长行列表或 headers 和 rows，行数超页安全底边将拒绝并提示拆页）分别输出正文、要点、分栏与原生表格。两处标题冲突先消解。多行请显式换行。
+
+清单或逐页可选 `title_font_file: fonts/title.ttf` 与 `body_font_file`，相对清单目录，先核文档授权。安装 requirements-ppt.txt。默认 editable 为静态 TTF 全量嵌入，拒绝受限、变量或 CFF 字体；未提供文件的角色仅声明系统字。要固定大标题可选 `title_mode: image`，必须提供标题文件，透明图在备注和替代文本保留原文，正文与表格仍为原生对象。交付时解包查字体关系和中文标记，目标查看器无安装重开核换行、字形和可编辑性，查看器可能忽略嵌入。

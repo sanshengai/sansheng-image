@@ -19,7 +19,7 @@ from . import compile as CP
 from . import contract as CT
 from . import poster as PO
 from . import data as D
-from .textspec import overlay_items
+from .textspec import drawing_copy, illustration, overlay_items
 from . import export as EX
 from . import plan as PL
 from . import plan_card as PC
@@ -165,10 +165,11 @@ def run(plan: dict, out_dir: Path, *, provider: str | None = None, model: str | 
         text = base.get("text") or {}
         mode = text.get("mode") or (fmt.get("text") or {}).get("default", "none")
         raster_overlay = mode in ("overlay", "hybrid") and any("box" in x for x in overlay_items(text))
-        if mode == "overlay" and not raster_overlay:  # PPTX 插画模式的字由 pptx_build 另外写成可编辑文字
+        slide = illustration(base.get("scene"), base["format"], text)
+        if slide:
             mode = "none"
         expected = [x["text"] for x in text.get("items", [])] if mode in ("native", "overlay", "hybrid") else []
-        content = base.get("content") or {}
+        content = drawing_copy(base)["content"] if slide else base.get("content") or {}
         review_contract = {**contract, **content_expectations(content)}
         expectation = review_contract.get("_content_expectation", "")
         points = review_contract.get("_content_point_expectations") or []

@@ -567,3 +567,47 @@ def test_custom_size_poster_exports_at_real_ratio(tmp_path):
     assert st["summary"]["passed"] == 1, st
     w, h = Image.open(tmp_path / "b" / "01.png").size
     assert abs(w / h - 60 / 90) < 0.01
+
+
+def test_editable_slide_is_reviewed_as_a_text_free_illustration(tmp_path):
+    text = {"mode": "overlay", "reserve": "left third",
+            "items": [{"role": "title", "text": "先猜一猜"}, {"role": "body", "text": "打开一扇窗"}]}
+    plan = {"scene": "ppt", "format": "ppt",
+            "style": {"code": "C42", "source": "explicit", "why": "用户明确选择了此页插画风格"},
+            "items": [item(1, text=text, points=["正文一", "正文二"], subject="An open window",
+                           background="plain linen wall")]}
+    seen = []
+
+    def review(img, contract, expected, mode):
+        seen.append((expected, mode))
+        assert not contract.get("_content_point_expectations")
+        return ok_review(img, contract, expected, mode)
+
+    _, gen = run(tmp_path, plan, review_fn=review)
+    assert seen == [([], "none")]
+    prompt = gen.calls[0]["prompt"]
+    assert "left third" in prompt and "plain linen wall" in prompt
+    assert all(t not in prompt for t in ("先猜一猜", "打开一扇窗", "正文一", "正文二"))
+
+
+def test_editable_slide_retry_preserves_fixes_and_background(tmp_path):
+    """P0-2: batch retry on editable PPT slides must include fixes and keep background."""
+    text = {"mode": "overlay", "reserve": "left third",
+            "items": [{"role": "title", "text": "春天来信"}]}
+    plan = {"scene": "ppt", "format": "ppt",
+            "style": {"code": "C42", "source": "explicit", "why": "用户明确选择了此页插画风格"},
+            "items": [item(1, text=text, points=["要点一"], subject="An open window",
+                           background="plain linen wall", lighting="golden hour light")]}
+    calls = {"n": 0}
+
+    def flaky(img, contract, expected, mode):
+        calls["n"] += 1
+        return ok_review(img, contract, expected, mode, bad=(BAD,) if calls["n"] == 1 else ())
+
+    st, gen = run(tmp_path, plan, review_fn=flaky)
+    assert st["items"]["01"]["status"] == "passed" and len(gen.calls) == 2
+    assert gen.calls[0]["prompt"] != gen.calls[1]["prompt"]
+    assert "plain linen wall" in gen.calls[0]["prompt"] and "golden hour light" in gen.calls[0]["prompt"]
+    assert "plain linen wall" in gen.calls[1]["prompt"] and "golden hour light" in gen.calls[1]["prompt"]
+    assert f"Correct these points from the previous attempt: make sure the image clearly shows: {BAD}" in gen.calls[1]["prompt"]
+    assert "春天来信" not in gen.calls[1]["prompt"] and "要点一" not in gen.calls[1]["prompt"]

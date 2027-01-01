@@ -20,7 +20,7 @@ from . import data as D
 from . import plan_card as PC
 from . import poster as PO
 from .comic import validate_content as validate_comic_content
-from .textspec import MODES, native_items, validate_hybrid
+from .textspec import MODES, check_slide_leaks, illustration, native_items, validate_hybrid
 
 SHAPES: dict[str, dict] = {
     "story": {"zh": "讲故事", "def": "讲一件具体发生的事或一个人的经历（含真实人物的传记段）", "forms": ["scene"]},
@@ -292,10 +292,16 @@ def check(plan: dict, *, base_path: Path | None = None) -> tuple[list[str], list
             errs.append(f"{tag} 未知文字档位 {mode!r}")
         if mode == "hybrid":
             errs.extend(f"{tag} {problem}" for problem in validate_hybrid(t))
-        if t.get("mode") == "overlay" and (item_fmt_id not in ("ppt", "courseware") or
-                                          any("box" in x for x in t.get("items", []))):
-            from .overlay import validate as validate_overlay
-            errs.extend(f"{tag} {problem}" for problem in validate_overlay(t))
+        if mode == "overlay":
+            if illustration(plan.get("scene"), item_fmt_id, t):
+                leaks, leak_warns = check_slide_leaks(it)
+                if leaks:
+                    errs.append(f"{tag} 画面描述或留白混入页面文案，请重写为无字画面描述：{'、'.join(leaks)}")
+                if leak_warns:
+                    warns.append(f"{tag} 画面描述或留白命中单字/纯数字文案，请人工复核未夹带写字要求：{'、'.join(leak_warns)}")
+            else:
+                from .overlay import validate as validate_overlay
+                errs.extend(f"{tag} {problem}" for problem in validate_overlay(t))
         item_code = (it.get("style") if it.get("manual") and it.get("style") else code) or ""
         if item_code and _has_contract(item_code.split("@")[0]):
             from .compile import CompileError, _check_text_roles, text_mode_problem  # 与编译同一判据：计划里放行的组合，编译不会再拒
@@ -388,7 +394,7 @@ def manifests(plan: dict, model: str = "gpt-image-2") -> list[dict]:
                    "content": {"subject": it["subject"]}, "_id": it["id"]}
         if plan.get("version") in (2, 3):
             m["source"] = {"sha256": plan["source"]["sha256"], "quote": it["source_quote"]}
-        for k in ("inventory", "relations", "final_subject", "final_relations", "camera", "background", "mood", "purpose", "characters", "panels"):
+        for k in ("inventory", "relations", "final_subject", "final_relations", "camera", "lighting", "background", "mood", "purpose", "characters", "panels"):
             if it.get(k):
                 m["content"][k] = it[k]
         for k in ("references", "aspect"):
@@ -412,5 +418,7 @@ def manifests(plan: dict, model: str = "gpt-image-2") -> list[dict]:
             m["palette"] = plan["palette"]
         if it.get("text"):
             m["text"] = it["text"]
+            if illustration(plan["scene"], m["format"], it["text"]):
+                m["scene"] = plan["scene"]
         out.append(m)
     return out

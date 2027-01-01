@@ -175,7 +175,16 @@ def check_cards(cards: list[dict], mode: str = "talk-read") -> list[str]:
 
 
 def check_prompt(card: dict, prompt: str) -> list[str]:
-    """出图提示词必须逐字包含每条 rendered_text，且不得夹带规格卡之外的「」引文。"""
+    """烘焙页查准确文字，留白插画查正文没有泄漏。"""
+    if card.get("text_mode") == "plate_overlay":
+        if not prompt.strip():
+            return ["留白插画提示词为空"]
+        from .textspec import find_copy_leaks
+        leaks, _warnings = find_copy_leaks(
+            [t.get("text", "") for t in card.get("rendered_text", []) if isinstance(t, dict)],
+            prompt,
+        )
+        return ["留白插画夹带页面文字：" + text for text in leaks]
     problems = []
     for t in card.get("rendered_text", []):
         if t["text"] not in prompt:

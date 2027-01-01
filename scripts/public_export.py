@@ -33,7 +33,7 @@ PUBLIC_FILES = {
     "gallery/fonts/OFL.txt", "scripts/build_palette_font.py",
     "gallery/palette-showcase.json",  # 厚涂色卡登记与已审实拍选片，原始媒体仍外置
     "gallery/brand-logo.webp",  # 产品页面使用的自有静态字标，与动态演示素材分开
-    "registry.json", "requirements-ppt.txt", "requirements-motion.txt", "requirements.txt",
+    "registry.json", "requirements-texture.txt", "requirements-ppt.txt", "requirements-motion.txt", "requirements.txt",
     "scripts/sb.py", "scripts/first_run.py", "scripts/public_export.py", "scripts/samples_sync.py",
     "scripts/replay_wake.py",
 }

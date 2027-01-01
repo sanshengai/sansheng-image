@@ -908,16 +908,20 @@ def cmd_pptx(a) -> int:
     try:
         import pptx  # noqa: F401
         from stylebook import pptx_build as PX
-        print(PX.build(_manifest(a.plan), Path(a.images), Path(a.out), a.mode))
+        print(PX.build(_manifest(a.plan), Path(a.images), Path(a.out), a.mode,
+                       base_path=Path(a.plan).resolve().parent, require_receipt=a.require_receipt))
         return 0
     except ImportError:
         uv = shutil.which("uv")
         if not uv:
-            print("需要 python-pptx：pip install python-pptx，或装 uv 后重试（会临时带上，不改系统 Python）", file=sys.stderr)
+            print("请安装 requirements-ppt.txt 中的依赖，或用 uv 临时运行", file=sys.stderr)
             return 2
         script = Path(__file__).resolve().parent / "stylebook" / "pptx_build.py"
-        cp = subprocess.run([uv, "run", "--quiet", "--no-project", "--with", "python-pptx", "python3", str(script),
-                             a.plan, a.images, a.out, a.mode], capture_output=True, text=True)
+        cmd = [uv, "run", "--quiet", "--no-project", "--with", "python-pptx", "--with", "fonttools",
+               "python3", str(script), a.plan, a.images, a.out, a.mode]
+        if a.require_receipt:
+            cmd.append("--require-receipt")
+        cp = subprocess.run(cmd, capture_output=True, text=True)
         print(cp.stdout.strip() or cp.stderr[-400:])
         return cp.returncode
 
@@ -1128,7 +1132,9 @@ def main(argv=None) -> int:
     bt_grp.add_argument("--no-openai-batch", dest="openai_batch", action="store_false", help="强制实时同步出图")
     p.set_defaults(fn=cmd_batch)
     p = sub.add_parser("pptx"); p.add_argument("plan"); p.add_argument("--images", required=True); p.add_argument("-o", "--out", required=True)
-    p.add_argument("--mode", choices=["illustration", "full"], default="illustration"); p.set_defaults(fn=cmd_pptx)
+    p.add_argument("--mode", choices=["illustration", "full"], default="illustration")
+    p.add_argument("--require-receipt", action="store_true", help="自定义字体时要求同目录存在有效回执 receipt.json")
+    p.set_defaults(fn=cmd_pptx)
     a = ap.parse_args(argv)
     from stylebook import contract as CT
     from stylebook import stylecode as SC

@@ -56,7 +56,7 @@ python3 scripts/sb.py export 底图.png --format infographic --overlay 叠字.js
 ]}
 ```
 
-PPT / 课件如需可编辑文字，继续用 `text.mode = overlay` 和 `reserve`，不填 `box`，之后运行 `sb.py pptx --mode illustration`；批量导出的中间插画仍按无字图验收。
+PPT / 课件（`format=ppt` 或 `format=courseware`）如需可编辑文字，继续用 `text.mode = overlay` 和 `reserve`，不填 `box`，之后运行 `sb.py pptx --mode illustration`；批量导出的中间插画仍按无字图验收。画面描述与留白不得夹带页面文案。
 
 
 ### 自动折行、缺字兜底、自动字色与干净度
@@ -123,3 +123,7 @@ PPT / 课件如需可编辑文字，继续用 `text.mode = overlay` 和 `reserve
 ```
 
 路径相对于 brief 或独立叠字文件所在目录。只加载该文件的默认字面和字重，不合成粗斜体，不补字。请自行确认有权用于目标作品。路径越界、文件无效、缺字或文字放不下会中止。检查输出 fonts 中的文件名、实际字面和 SHA-256。省略 font_file 时仍按原有字族规则排版。
+
+## 真字局部材质
+
+安装 requirements-texture.txt，先核对改形许可。单行高反差短标题建议主标题字号 ≥ 180 px（小字号对 1–2 px 位移敏感，易触发回退），用 `python3 scripts/stylebook/texture.py prepare project.json proof`（要求强制核对随附回执时加 `--require-receipt`）。项目 JSON 指定 background、font_file（均为项目内相对路径）、text、color、size（像素）和可选 gap。确认原叠图后，只给图像工具 base_overlay.png 和局部材质要求，保持位置、笔画和底图，不发送字体、授权或记录。用 `python3 scripts/stylebook/texture.py check proof candidate.png` 检查每个字及字区外背景，查看 report.json 和 selected.png。若候选图与基准图尺寸不同但宽高比误差 ≤ 0.5%（例如模型输出 1344×756 对基准 1672×941），工具自动按 LANCZOS 对齐到原尺寸并在报告中记明 `resampled_from`；宽高比不符或含透明像素直接回退。任一字缺笔、多笔、错位、字区外出现异常新增笔画或色块、空候选均自动回退。通过也须放大逐字核对并查看缩略图，字形存疑或没有提升就用原叠图。透明或低反差底、复杂连字、多行不走此流程。

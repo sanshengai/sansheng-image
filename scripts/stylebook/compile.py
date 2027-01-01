@@ -387,6 +387,14 @@ def compile_manifest(manifest: dict, contract: dict | None = None, *, stage: str
     if problem:
         raise CompileError(problem)
     _check_text_roles(contract, manifest, fmt)
+    from .textspec import drawing_copy, illustration
+    original = manifest
+    if illustration(manifest.get("scene"), manifest.get("format"), text):
+        try:
+            manifest = drawing_copy(manifest)
+        except ValueError as exc:
+            raise CompileError(str(exc)) from exc
+        content, text = manifest["content"], manifest["text"]
     layout = resolve_layout(contract, manifest)
     square_format = ((fmt or {}).get("safe_zone") or {}).get("center_square") is True
     if layout.get("wide_canvas_only") and (square_format or stage == "center_square_master"):
@@ -593,7 +601,7 @@ def compile_manifest(manifest: dict, contract: dict | None = None, *, stage: str
     return Compiled(prompt=prompt, model=model, family=family, style=f"{contract['code']}@r{contract['revision']}",
                     aspect=aspect, size=gen_size(aspect, model, max([1536, *fmt_px])),
                     export_px=export_px,
-                    references=ref_list, params=params, manifest_hash=manifest_hash(manifest))
+                    references=ref_list, params=params, manifest_hash=manifest_hash(original))
 
 
 def _wanted_exemplar_kinds(manifest: dict) -> list[str]:

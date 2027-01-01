@@ -4,6 +4,17 @@
 
 ## [未发布]
 
+新增可编辑 PPT 字体嵌入、PPT 与课件无字留白插画分流，以及单行真字局部材质的逐字与背景核验工具；旧计划与普通出图路径保持向后兼容。
+
+**新增**
+- **可编辑 PPT 字体嵌入与透明标题**：`sb.py pptx --mode illustration` 支持通过 `title_font_file` 与 `body_font_file` 在 PPTX 中全量嵌入静态 TrueType 字体（自动写入 `latin` / `ea` / `cs` 三套字面声明，拦截受限 `fsType`、可变字体与 CFF），并新增 `title_mode: image` 透明 PNG 标题模式（备注与替代文本保留原文）。另增原生表格高度估算，超出页面安全底边时明确报错并提示拆页。
+- **单行真字局部材质核验工具**：新增 `scripts/stylebook/texture.py`（可选依赖见 `requirements-texture.txt`），先保留纯叠原图与透明字层，`check` 逐字核验重合度、缺笔、多笔与局部破损，同时检查字区外背景是否出现异常新增笔画或色块；候选图与基准图宽高比误差不超过 0.5% 时自动按 LANCZOS 对齐并在报告记明 `resampled_from`，不达标或空输入自动退回纯叠原图。
+- **可选回执强校验开关**：`sb.py pptx`、`pptx_build.py` 与 `texture.py prepare` 新增可选 `--require-receipt` 开关（默认关闭，独立环境开箱可用；开启后要求字体同目录附带用途、授权与摘要匹配的 `receipt.json`）。
+
+**改进**
+- **PPT / 课件无字留白插画分流与防误改**：`format=ppt` 与 `format=courseware` 使用 `text.mode=overlay` 搭配非空 `reserve` 且不写 `box` 时，编译与批量验收自动剥离页面文案，同时完整保留 `fixes`、`background`、镜头、光线、氛围、角色、必画物、关系与结构版式等全部非文案字段。画面描述与留白只检测不改写 -- 混入完整多字页面文案时直接报错要求重写，英文与数字按词边界匹配，单字与纯数字仅提示不拦截。
+- **旧 PPT 计划向后兼容**：`pptx_build.py` 自动对 `text.items` 正文与 `points` 中的重复文本去重，恢复 `slide_points` 优先于 `points`，并兼容整数页码 `id`。
+
 ## [2.15.0] -- 2027-01-01
 
 - 做封面、海报时，可以把已获授权的字体文件放在项目里，给标题指定 `font_file`。使用支持本地叠字的画风时，先生成留白的无字底图，再按原文排字，避免标题出现两次。未指定文件时沿用原有排字方式。

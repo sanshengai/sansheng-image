@@ -5,6 +5,8 @@ Every invocation uses a new output directory; previous candidates are retained.
 """
 from __future__ import annotations
 
+from .textspec import illustration
+
 import copy
 import hashlib
 import json
@@ -155,7 +157,7 @@ def prepare(brief: dict, *, base_path: Path, model: str = "gpt-image-2") -> dict
                     text_spec["reserve"] = ("only the exact-text areas listed with coordinates in the poster layout instructions "
                                             "(the main title is NOT in them and must still be drawn as instructed)")
             from .overlay import validate as validate_overlay
-            problems = validate_overlay(text_spec)
+            problems = [] if illustration(scene, fmt, text_spec) else validate_overlay(text_spec)
             if problems:
                 raise BriefError("精确文字配置不合格：" + "；".join(problems))
         else:
@@ -185,7 +187,7 @@ def prepare(brief: dict, *, base_path: Path, model: str = "gpt-image-2") -> dict
         manifest = {"style": chosen["code"], "format": fmt, "model": model, "palette": palette,
                     "references": references, **({"use_anchor": False} if any(r["role"] == "style" for r in references) else {}),
                     "content": {"subject": item["visual"], "purpose": purpose}, "text": text_spec,
-                    **poster_fields, **({"scene": scene} if uses_layout else {})}
+                    **poster_fields, **({"scene": scene} if uses_layout or illustration(scene, fmt, text_spec) else {})}
         if card_fields is not None:
             manifest["content"]["subject"] = item["visual"].strip() + " " + card_fields["content"]["subject"]
             manifest["content"]["inventory"] = card_fields["content"]["inventory"]
@@ -354,7 +356,9 @@ def run(brief: dict, out: Path, *, base_path: Path, provider: str | None = None,
             custom = PO.custom_export_px(task["manifest"], D.formats()[fmt])
             expected = [{k: v for k, v in asset.items() if k != "path"}
                         for asset in task["overlay_assets"] if "font_file" in asset]
-            exported = EX.export(raw, fmt, final, overlay=text_spec if text_spec["mode"] in ("overlay", "hybrid") else None,
+            slide = illustration(task["manifest"].get("scene"), fmt, text_spec)
+            raster = not slide and text_spec["mode"] in ("overlay", "hybrid")
+            exported = EX.export(raw, fmt, final, overlay=text_spec if raster else None,
                                  overlay_root=base_path, expected_fonts=expected,
                                  size=(PO.actual_aspect(task["manifest"], D.formats()[fmt]), custom) if custom else None)
             if expected:
